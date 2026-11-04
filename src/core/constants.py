@@ -1,0 +1,6 @@
+ENCODING = 'utf-8'
+
+SYSTEM_USERNAME = 'SYSTEM'
+SYSTEM_USER_ID = '-'
+
+LOG_FILE_NAME = 'app.log'

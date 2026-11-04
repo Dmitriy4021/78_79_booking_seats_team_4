@@ -1,33 +1,54 @@
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator
 
 import uvicorn
 from fastapi import FastAPI
+from loguru import logger
 
+from api.routers import v1_api_router
+
+from core.db import async_engine
+from core.logging import configure_loguru
 from core.settings import settings
+
+LIFESPAN_APP_STARTING_LOG_MESSAGE = 'Starting {} ({})'
+LIFESPAN_APP_SHUTTING_DOWN_LOG_MESSAGE = 'Shutting down'
+LIFESPAN_APP_STOPPED_LOG_MESSAGE = 'Application stopped'
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator:
-    """Жизненный цикл приложения FastAPI."""
-    # TODO: Добавить код, выполняемый при старте приложения
-    yield
-    # TODO: Добавить код, выполняемый при остановке приложения
+    """FastAPI application lifespan.
 
+    * code before ``yield`` runs on startup;
+    * after it - on shutdown.
+    """
+    logger.info(LIFESPAN_APP_STARTING_LOG_MESSAGE, settings.title, settings.version)
+    yield
+    logger.info(LIFESPAN_APP_SHUTTING_DOWN_LOG_MESSAGE)
+    await async_engine.dispose()
+    logger.info(LIFESPAN_APP_STOPPED_LOG_MESSAGE)
+
+
+configure_loguru()
 
 app = FastAPI(
     title=settings.title,
     version=settings.version,
     description=settings.description,
+    lifespan=lifespan,
 )
 
 
-@app.get(
-    path='/',
-    response_model=dict,
-)
+app.include_router(v1_api_router)
+
+
+@app.get(path='/')
 async def index() -> dict:
-    """Основная страница."""
+    """Index page.
+
+    Shows basic information about the application.
+    """
     return {
         'app': f'{settings.title} ({settings.version})',
         'description': settings.description,
@@ -36,4 +57,4 @@ async def index() -> dict:
 
 
 if __name__ == '__main__':
-    uvicorn.run(app, host='0.0.0.0', port=8000)
+    uvicorn.run(app, host='0.0.0.0', port=8000, log_config=None)

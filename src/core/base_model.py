@@ -1,36 +1,45 @@
+import datetime as dt
 import uuid
-from datetime import datetime, timezone
 
 from sqlalchemy import BOOLEAN, UUID, DateTime, func
-from sqlalchemy.orm import Mapped, declarative_base, declared_attr, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, declared_attr, mapped_column
+
+from utils.common import utcnow
 
 
-def get_utc_now() -> datetime:
-    """Возвращает текущее дата/время UTC."""
-    return datetime.now(timezone.utc)
+class PreBase(DeclarativeBase):
+    """Base class for all tables."""
 
 
-class PreBase:
-    """Базовый класс для всех таблиц."""
+class Base(PreBase):
+    """Abstract class with common fields."""
 
-    @declared_attr
-    def __tablename__(cls) -> str:  # noqa: N805
-        """Возвращает имя таблицы на основе названия класса."""
+    __abstract__ = True
+
+    @classmethod
+    @declared_attr.directive
+    def __tablename__(cls) -> str:
+        """Table name derived from the class name."""
         return f'{cls.__name__.lower()}s'
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID, primary_key=True, default=uuid.uuid4)
-    is_active: Mapped[bool] = mapped_column(BOOLEAN, default=True, server_default='true')
-    created_at: Mapped[datetime] = mapped_column(
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID,
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+    is_active: Mapped[bool] = mapped_column(
+        BOOLEAN,
+        default=True,
+        server_default='true',
+    )
+    created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True),
-        default=get_utc_now,
+        default=utcnow,
         server_default=func.now(),
     )
-    updated_at: Mapped[datetime] = mapped_column(
+    updated_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
-        onupdate=get_utc_now,
+        onupdate=utcnow,
         server_onupdate=func.now(),
     )
-
-
-Base = declarative_base(cls=PreBase)

@@ -1,21 +1,20 @@
 [project]
-name = "workspace"
+name = "CafeSeatBookingAPI"
 version = "0.1.0"
-description = "Add your description here"
+description = "Backend API for browsing cafes; viewing food menus, current promotions; booking tables and more."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.18.4",
     "asyncpg>=0.31.0",
     "fastapi>=0.136.1",
+    "loguru>=0.7.3",
     "pydantic>=2.13.3",
     "pydantic-settings>=2.14.0",
+    "redis>=8.1.0",
     "sqlalchemy[asyncio]>=2.0.49",
     "uvicorn>=0.46.0",
 ]
 
 [dependency-groups]
-dev = [
-    "pre-commit>=4.6.0",
-    "ruff>=0.15.12",
-]
+dev = ["pre-commit>=4.6.0", "ruff>=0.15.12"]
