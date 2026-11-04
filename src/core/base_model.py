@@ -1,7 +1,6 @@
 import datetime as dt
-import uuid
 
-from sqlalchemy import BOOLEAN, UUID, DateTime, func
+from sqlalchemy import BOOLEAN, Integer, DateTime, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, declared_attr, mapped_column
 
 from utils.common import utcnow
@@ -22,10 +21,9 @@ class Base(PreBase):
         """Table name derived from the class name."""
         return f'{cls.__name__.lower()}s'
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID,
+    id: Mapped[int] = mapped_column(
+        Integer,
         primary_key=True,
-        default=uuid.uuid4,
     )
     is_active: Mapped[bool] = mapped_column(
         BOOLEAN,
