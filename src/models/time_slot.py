@@ -1,12 +1,16 @@
 from datetime import time
-from models.cafe import Cafe
-from sqlalchemy import String, Time, ForeignKey
+
+from sqlalchemy import ForeignKey, String, Time
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from models.cafe import Cafe
 
 from core.base_model import Base
 
 
 class TimeSlot(Base):
+    """Модель временного слота для бронирования."""
+
     cafe_id: Mapped[int] = mapped_column(
         ForeignKey('cafes.id'),
         nullable=False,

@@ -1,10 +1,17 @@
 from datetime import date
+
 from sqlalchemy import Date, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from models.cafe import Cafe
+from models.user import User
+
 from core.base_model import Base
 
 
 class Booking(Base):
+    """Модель бронирования столика."""
+
     user_id: Mapped[int] = mapped_column(
         ForeignKey('users.id'),
         nullable=False,

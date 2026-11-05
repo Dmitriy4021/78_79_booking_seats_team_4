@@ -1,7 +1,10 @@
 import uuid
-from sqlalchemy import String, UUID
+
+from sqlalchemy import UUID, String
 from sqlalchemy.orm import Mapped, mapped_column
+
 from core.base_model import Base
+
 #from sqlalchemy import Column, ForeignKey, Table
 #from sqlalchemy.orm import relationship
 
@@ -14,10 +17,12 @@ from core.base_model import Base
 
 
 class Cafe(Base):
+    """Модель кафе."""
+
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     address: Mapped[str] = mapped_column(String(255), nullable=False)
     phone: Mapped[str] = mapped_column(String(20), nullable=False)
-    description: Mapped[str | None] = mapped_column(String(), nullable=True,)
+    description: Mapped[str | None] = mapped_column(String(), nullable=True)
     photo_id: Mapped[uuid.UUID | None] = mapped_column(UUID, nullable=True)
     #managers: Mapped[list['User']] = relationship(
     #    secondary=cafe_managers,

@@ -1,31 +1,42 @@
-from datetime import time, datetime
-from typing import Optional
+from datetime import datetime, time
+
 from pydantic import BaseModel, ConfigDict
+
 from schemas.cafe import CafeShortInfo
 
 
 class TimeSlotBase(BaseModel):
-    start_time: Optional[time] = None
-    end_time: Optional[time] = None
-    description: Optional[str] = None
+    """Базовая схема временного слота."""
+
+    start_time: time | None = None
+    end_time: time | None = None
+    description: str | None = None
 
 
 class TimeSlotCreate(TimeSlotBase):
+    """Схема создания временного слота."""
+
     start_time: time
     end_time: time
 
 
 class TimeSlotUpdate(TimeSlotBase):
+    """Схема частичного обновления временного слота."""
+
     pass
 
 
 class TimeSlotShortInfo(TimeSlotBase):
+    """Краткая информация о временном слоте."""
+
     id: int
 
     model_config = ConfigDict(from_attributes=True)
 
 
 class TimeSlotInfo(TimeSlotShortInfo):
+    """Полная информация о временном слоте."""
+
     cafe: CafeShortInfo
     is_active: bool
     created_at: datetime

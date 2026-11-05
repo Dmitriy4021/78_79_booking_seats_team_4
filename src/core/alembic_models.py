@@ -1,10 +1,4 @@
-from models import (
-    Booking,
-    Cafe,
-    Table,
-    TimeSlot,
-    User,
-)
+from models import Booking, Cafe, Table, TimeSlot, User
 
 from core.base_model import Base
 
