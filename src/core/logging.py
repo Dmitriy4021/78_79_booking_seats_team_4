@@ -6,12 +6,7 @@ from contextlib import contextmanager
 
 from loguru import logger
 
-from core.constants import (
-    ENCODING,
-    LOG_FILE_NAME,
-    SYSTEM_USERNAME,
-    SYSTEM_USER_ID,
-)
+from core.constants import ENCODING, LOG_FILE_NAME, SYSTEM_USERNAME, SYSTEM_USER_ID
 from core.settings import settings
 
 FILE_LOGGING_SETUP_ERROR_LOG_MESSAGE = 'Could not setup file logging, problem with {}: {}'
