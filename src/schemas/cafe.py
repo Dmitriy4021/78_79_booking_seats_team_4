@@ -16,7 +16,7 @@ class CafeCreate(CafeBase):
     name: str = Field(..., min_length=1, max_length=255)
     address: str = Field(..., min_length=1, max_length=255)
     phone: str = Field(..., min_length=1, max_length=20)
-    managers_id: list[int]
+    # managers_id: list[int]
 
 
 class CafeUpdate(CafeBase):
@@ -30,7 +30,7 @@ class CafeShortInfo(CafeBase):
 
 
 class CafeInfo(CafeShortInfo):
-    managers: list['UserShortInfo'] # каждый менеджер
+    # managers: list['UserShortInfo'] # каждый менеджер
     is_active: bool
     created_at: datetime
     updated_at: datetime

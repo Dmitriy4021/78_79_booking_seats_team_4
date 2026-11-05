@@ -24,7 +24,7 @@ class TableShortInfo(TableBase):
 
 
 class TableInfo(TableShortInfo):
-    cafe: 'CafeShortInfo'
+    cafe: CafeShortInfo
     is_active: bool
     created_at: datetime
     updated_at: datetime
