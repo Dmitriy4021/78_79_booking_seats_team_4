@@ -13,9 +13,6 @@ Backend API for browsing cafes; viewing food menus, current promotions; booking 
 
 ## 📃Documentation
 
-## diagram
-https://app.eraser.io/workspace/VDERftllYA5yLdWwIjNU
-
 ## 🤵 Team
 
 <table>
