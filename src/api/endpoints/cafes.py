@@ -1,10 +1,10 @@
 from typing import Annotated
 
+from crud.cafe import cafe_crud
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.dependencies.db import get_session
-from crud.cafe import cafe_crud
 from schemas.cafe import CafeCreate, CafeInfo, CafeUpdate
 
 router = APIRouter()
