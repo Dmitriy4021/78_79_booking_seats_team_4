@@ -45,6 +45,9 @@ class CommonBase(PreBase):
         server_onupdate=func.now(),
     )
 
+    def __repr__(self) -> str:
+        return f'{type(self).__name__} is_active={self.is_active}'
+
 
 class Base(CommonBase):
     """Abstract class for tables with an integer primary key."""
@@ -56,6 +59,9 @@ class Base(CommonBase):
         primary_key=True,
         sort_order=-1,
     )
+
+    def __repr__(self) -> str:
+        return f'{super().__repr__()} with id={self.id}'
 
 
 class UUIDBase(CommonBase):
@@ -72,3 +78,6 @@ class UUIDBase(CommonBase):
         default=uuid.uuid4,
         sort_order=-1,
     )
+
+    def __repr__(self) -> str:
+        return f'{super().__repr__()} with UUID={self.id}'
