@@ -13,6 +13,10 @@ Backend API for browsing cafes; viewing food menus, current promotions; booking 
 
 ## 📃Documentation
 
+## 🗄️ Database Schema
+
+The database structure is available in the [ER Diagram](https://app.eraser.io/workspace/VDERftllYA5yLdWwIjNU)
+
 ## 🤵 Team
 
 <table>
