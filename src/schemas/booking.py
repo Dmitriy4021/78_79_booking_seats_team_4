@@ -1,5 +1,4 @@
 from datetime import date, datetime
-from zoneinfo import ZoneInfo
 
 from pydantic import Field, PositiveInt, field_validator
 
@@ -61,7 +60,7 @@ class BookingCreate(BaseSchema):
     @classmethod
     def validate_booking_date(cls, booking_date: date) -> date:
         """Reject past booking dates in the booking timezone."""
-        current_date = datetime.now(ZoneInfo(BOOKING_TIMEZONE)).date()
+        current_date = datetime.now(BOOKING_TIMEZONE).date()
 
         if booking_date < current_date:
             raise ValueError(
