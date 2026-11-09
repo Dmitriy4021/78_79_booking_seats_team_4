@@ -1,7 +1,8 @@
 from enum import StrEnum
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint, Enum, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.base_model import Base
 from core.constants import (
@@ -11,6 +12,9 @@ from core.constants import (
     USER_PHONE_MAX_LENGTH,
     USER_TELEGRAM_MAX_LENGTH,
 )
+
+if TYPE_CHECKING:
+    from models.cafe import Cafe
 
 
 class UserRole(StrEnum):
@@ -50,6 +54,11 @@ class User(Base):
         unique=True
     )
     role: Mapped[UserRole] = mapped_column(Enum(UserRole))
+
+    managed_cafes: Mapped[list['Cafe']] = relationship(
+        secondary='cafe_managers',
+        back_populates='managers',
+    )
 
     def __repr__(self) -> str:
         return f'{super().__repr__()} with username: {self.username}'
