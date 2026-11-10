@@ -1,5 +1,5 @@
-from src.crud.base import CRUDBase
-from src.models import Cafe
+from crud.base import CRUDBase
+from models.cafe import Cafe
 
 
 class CRUDCafe(CRUDBase[Cafe]):

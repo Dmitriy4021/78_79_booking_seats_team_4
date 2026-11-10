@@ -1,5 +1,5 @@
-from src.crud.base import CRUDBase
-from src.models import Table
+from crud.base import CRUDBase
+from models.table import Table
 
 
 class CRUDTable(CRUDBase[Table]):
