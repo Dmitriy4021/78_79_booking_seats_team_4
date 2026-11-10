@@ -1,3 +1,5 @@
+"""Application errors and their handlers."""
+
 from .base import (
     AppError,
     BadRequestError,

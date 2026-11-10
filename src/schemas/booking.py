@@ -1,17 +1,39 @@
-from datetime import date, datetime
+import datetime as dt
+from typing import Annotated
 
-from pydantic import Field, PositiveInt, field_validator
-
-from schemas.base import BaseSchema
+from pydantic import AfterValidator, ConfigDict, Field, PositiveInt, ValidationInfo, field_validator
 
 from core.constants import BOOKING_TIMEZONE, MIN_BOOKING_TABLE_SLOTS
+from core.enums import BookingStatus
+from schemas.base import BaseSchema
+from schemas.cafe import CafeShortInfo
+from schemas.table import TableShortInfo
+from schemas.time_slot import TimeSlotShortInfo
+from schemas.user import UserShortInfo
+from schemas.validators import validate_not_none
 
-DUPLICATE_TABLE_SLOT_ERROR = (
-    'The table-slot pair (table_id={table_id}, slot_id={slot_id}) is duplicated in the booking.'
-)
+DUPLICATE_TABLE_SLOTS_ERROR = 'Duplicate table-slot pairs found in the booking: {pairs}.'
 PAST_BOOKING_DATE_ERROR = (
     'Booking date {booking_date} is in the past. The earliest allowed date is {minimum_date}.'
 )
+
+
+def validate_booking_date(booking_date: dt.date) -> dt.date:
+    """Reject past booking dates in the booking timezone."""
+    current_date = dt.datetime.now(BOOKING_TIMEZONE).date()
+
+    if booking_date < current_date:
+        raise ValueError(
+            PAST_BOOKING_DATE_ERROR.format(
+                booking_date=booking_date,
+                minimum_date=current_date,
+            )
+        )
+
+    return booking_date
+
+
+BookingDate = Annotated[dt.date, AfterValidator(validate_booking_date)]
 
 
 class BookingTableSlot(BaseSchema):
@@ -21,53 +43,93 @@ class BookingTableSlot(BaseSchema):
     slot_id: int
 
 
+def validate_tables_slots(tables_slots: list[BookingTableSlot]) -> list[BookingTableSlot]:
+    """Reject duplicate table-slot pairs."""
+    seen_pairs: set[tuple[int, int]] = set()
+    duplicate_pairs: set[tuple[int, int]] = set()
+
+    for table_slot in tables_slots:
+        pair = (table_slot.table_id, table_slot.slot_id)
+
+        if pair in seen_pairs:
+            duplicate_pairs.add(pair)
+
+        seen_pairs.add(pair)
+
+    if duplicate_pairs:
+        pair_descriptions = (
+            f'(table_id={table_id}, slot_id={slot_id})' for table_id, slot_id in sorted(duplicate_pairs)
+        )
+        formatted_pairs = ', '.join(pair_descriptions)
+        raise ValueError(DUPLICATE_TABLE_SLOTS_ERROR.format(pairs=formatted_pairs))
+
+    return tables_slots
+
+
+BookingTableSlots = Annotated[
+    list[BookingTableSlot], Field(min_length=MIN_BOOKING_TABLE_SLOTS), AfterValidator(validate_tables_slots)
+]
+
+
 class BookingCreate(BaseSchema):
     """Input data for creating a booking."""
 
     cafe_id: int
-    tables_slots: list[BookingTableSlot] = Field(min_length=MIN_BOOKING_TABLE_SLOTS)
-    booking_date: date
+    tables_slots: BookingTableSlots
+    booking_date: BookingDate
     guest_number: PositiveInt
     note: str | None = None
 
-    @field_validator('tables_slots')
+
+class BookingUpdate(BaseSchema):
+    """Input data for partially updating a booking."""
+
+    tables_slots: BookingTableSlots | None = None
+    booking_date: BookingDate | None = None
+    guest_number: PositiveInt | None = None
+    note: str | None = None
+    status: BookingStatus | None = None
+    is_active: bool | None = None
+
+    @field_validator(
+        'tables_slots', 'booking_date', 'guest_number', 'note', 'status', 'is_active', mode='before'
+    )
     @classmethod
-    def validate_tables_slots(
-        cls,
-        tables_slots: list[BookingTableSlot],
-    ) -> list[BookingTableSlot]:
-        """Reject duplicate table-slot pairs."""
-        seen_pairs: set[tuple[int, int]] = set()
+    def reject_null_fields(cls, booking_field_value: object, validation_info: ValidationInfo) -> object:
+        """Reject explicit null values while allowing omitted fields."""
+        return validate_not_none(booking_field_value, validation_info)
 
-        for table_slot in tables_slots:
-            table_id = table_slot.table_id
-            slot_id = table_slot.slot_id
-            pair = (table_id, slot_id)
 
-            if pair in seen_pairs:
-                raise ValueError(
-                    DUPLICATE_TABLE_SLOT_ERROR.format(
-                        table_id=table_id,
-                        slot_id=slot_id,
-                    )
-                )
+class BookingTableSlotShortInfo(BaseSchema):
+    """Table and time slot information returned with a booking."""
 
-            seen_pairs.add(pair)
+    table: TableShortInfo
+    slot: TimeSlotShortInfo
 
-        return tables_slots
+    model_config = ConfigDict(from_attributes=True)
 
-    @field_validator('booking_date')
+
+class BookingInfo(BaseSchema):
+    """Booking information returned by the API."""
+
+    id: int
+    guest_number: int
+    status: BookingStatus
+    booking_date: dt.date
+    cafe: CafeShortInfo
+    user: UserShortInfo
+    tables_slots: list[BookingTableSlotShortInfo]
+    is_active: bool
+    created_at: dt.datetime
+    updated_at: dt.datetime
+    note: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+    @field_validator('note', mode='before')
     @classmethod
-    def validate_booking_date(cls, booking_date: date) -> date:
-        """Reject past booking dates in the booking timezone."""
-        current_date = datetime.now(BOOKING_TIMEZONE).date()
-
-        if booking_date < current_date:
-            raise ValueError(
-                PAST_BOOKING_DATE_ERROR.format(
-                    booking_date=booking_date,
-                    minimum_date=current_date,
-                )
-            )
-
-        return booking_date
+    def normalize_note(cls, note: object) -> object:
+        """Convert an absent booking note to an empty response string."""
+        if note is None:
+            return ''
+        return note

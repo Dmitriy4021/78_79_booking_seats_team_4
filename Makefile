@@ -1,4 +1,4 @@
-.PHONY: post-create init sync lint format freeze
+.PHONY: post-create init sync lint format freeze test
 
 # Post-create command: run tool verification, init project, and sync dependencies
 post-create: init sync
@@ -28,11 +28,15 @@ sync:
 
 # Run ruff linter
 lint:
-	@uv run ruff check ./src
+	@uv run ruff check ./src ./tests
 
 # Run ruff formatter
 format:
-	@uv run ruff format ./src
+	@uv run ruff format ./src ./tests
+
+# Run tests
+test:
+	@uv run pytest
 
 # Freeze dependencies to tmp folder
 freeze:
