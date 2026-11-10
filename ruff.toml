@@ -54,8 +54,11 @@ select = [
 ]
 
 [lint.extend-per-file-ignores]
-# Also ignore in all files.
-"__init__.py" = ["E402", "E401"]
+"__init__.py" = ["E402", "E401"] # Also ignore in all files.
+"tests/**/*.py" = ["D"]
+"tests/conftest.py" = [
+    "E402", # env vars must be set before project imports (``from core.settings import settings``)
+]
 
 [lint.flake8-annotations]
 allow-star-arg-any = true
@@ -78,3 +81,6 @@ max-line-length = 110
 
 [lint.pydocstyle]
 convention = "numpy"
+
+[lint.per-file-ignores]
+"tests/*" = ["D"]
