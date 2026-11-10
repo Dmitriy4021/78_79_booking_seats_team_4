@@ -3,9 +3,8 @@ from datetime import time
 from sqlalchemy import ForeignKey, String, Time
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from models.cafe import Cafe
-
 from core.base_model import Base
+from models.cafe import Cafe
 
 
 class TimeSlot(Base):

@@ -9,8 +9,7 @@ from pydantic import (
 
 from schemas.base import BaseSchema
 from schemas.cafe import CafeShortInfo
-
-NULL_TABLE_FIELD_ERROR = 'Field {field_name} must not be null.'
+from schemas.validators import validate_not_none
 
 
 class TableBase(BaseSchema):
@@ -39,12 +38,7 @@ class TableUpdate(TableBase):
         validation_info: ValidationInfo,
     ) -> object:
         """Reject null values for required table fields."""
-        if table_field_value is None:
-            field_name = validation_info.field_name
-            raise ValueError(
-                NULL_TABLE_FIELD_ERROR.format(field_name=field_name)
-            )
-        return table_field_value
+        return validate_not_none(table_field_value, validation_info)
 
 
 class TableShortInfo(TableBase):

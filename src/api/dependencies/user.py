@@ -3,9 +3,8 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from models.user import User
-
 from core.logging import user_log_context
+from models.user import User
 
 
 async def get_current_user() -> User:

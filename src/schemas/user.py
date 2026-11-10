@@ -13,11 +13,10 @@ from pydantic import (
     model_validator,
 )
 
-from models.user import UserRole
+from core import constants as const
+from core.enums import UserRole
 from schemas.base import BaseSchema
-from schemas.validators import validate_phone_number
-
-import core.constants as const
+from schemas.validators import validate_not_none, validate_phone_number
 
 USER_INVALID_EMAIL_OR_PHONE_ERROR = 'Invalid email or phone'
 
@@ -61,10 +60,7 @@ class UserUpdate(UserBaseSchema):
     @classmethod
     def reject_null_field(cls, user_field_info: object, validation_info: ValidationInfo) -> object:
         """Exclude null value is passed in required fields."""
-        if user_field_info is None:
-            field_name = validation_info.field_name
-            raise ValueError(const.SCHEMAS_NULL_FIELD_ERROR.format(field_name=field_name))
-        return user_field_info
+        return validate_not_none(user_field_info, validation_info)
 
 
 class UserCreate(UserBaseSchema):

@@ -1,5 +1,5 @@
-from src.crud.base import CRUDBase
-from src.models import TimeSlot
+from crud.base import CRUDBase
+from models.time_slot import TimeSlot
 
 
 class CRUDTimeSlot(CRUDBase[TimeSlot]):

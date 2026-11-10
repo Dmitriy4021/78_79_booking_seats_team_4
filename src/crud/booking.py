@@ -1,5 +1,5 @@
-from src.crud.base import CRUDBase
-from src.models import Booking
+from crud.base import CRUDBase
+from models.booking import Booking
 
 
 class CRUDBooking(CRUDBase[Booking]):

@@ -9,7 +9,6 @@ from api.endpoints.media import router as media_router
 from api.endpoints.tables import router as tables_router
 from api.endpoints.time_slots import router as time_slots_router
 from api.endpoints.users import router as users_router
-
 from core.settings import settings
 
 v1_api_router = APIRouter(prefix=settings.api_v1_prefix)

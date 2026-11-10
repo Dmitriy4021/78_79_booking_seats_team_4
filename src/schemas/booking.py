@@ -2,9 +2,8 @@ from datetime import date, datetime
 
 from pydantic import Field, PositiveInt, field_validator
 
-from schemas.base import BaseSchema
-
 from core.constants import BOOKING_TIMEZONE, MIN_BOOKING_TABLE_SLOTS
+from schemas.base import BaseSchema
 
 DUPLICATE_TABLE_SLOT_ERROR = (
     'The table-slot pair (table_id={table_id}, slot_id={slot_id}) is duplicated in the booking.'

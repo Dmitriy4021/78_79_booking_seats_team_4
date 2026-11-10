@@ -68,7 +68,6 @@ inline-quotes = "single"
 
 [lint.isort]
 case-sensitive = true
-known-local-folder = ["src", "core"]
 
 [lint.mccabe]
 # Flag errors (`C901`) whenever the complexity level exceeds 5.

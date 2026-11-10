@@ -1,4 +1,3 @@
-from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint, Enum, String
@@ -12,17 +11,10 @@ from core.constants import (
     USER_PHONE_MAX_LENGTH,
     USER_TELEGRAM_MAX_LENGTH,
 )
+from core.enums import UserRole
 
 if TYPE_CHECKING:
     from models.cafe import Cafe
-
-
-class UserRole(StrEnum):
-    """Roles of the system users."""
-
-    ADMIN = 'ADMIN'
-    MANAGER = 'MANAGER'
-    USER = 'USER'
 
 
 class User(Base):
@@ -30,7 +22,8 @@ class User(Base):
 
     __table_args__ = (
         CheckConstraint(
-            sqltext='email IS NOT NULL OR phone IS NOT NULL', name='email_or_phone_required_to_be_filled'
+            sqltext='email IS NOT NULL OR phone IS NOT NULL',
+            name='email_or_phone_required_to_be_filled',
         ),
     )
     username: Mapped[str] = mapped_column(String(length=USER_NAME_MAX_LENGTH))

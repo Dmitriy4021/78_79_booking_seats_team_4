@@ -33,18 +33,9 @@ cafe_managers = Table(
 class Cafe(Base):
     """Cafe model."""
 
-    name: Mapped[str] = mapped_column(
-        String(length=CAFE_NAME_MAX_LENGTH),
-        nullable=False
-    )
-    address: Mapped[str] = mapped_column(
-        String(length=CAFE_ADDRESS_MAX_LENGTH),
-        nullable=False
-    )
-    phone: Mapped[str] = mapped_column(
-        String(length=CAFE_PHONE_MAX_LENGTH),
-        nullable=False
-    )
+    name: Mapped[str] = mapped_column(String(length=CAFE_NAME_MAX_LENGTH), nullable=False)
+    address: Mapped[str] = mapped_column(String(length=CAFE_ADDRESS_MAX_LENGTH), nullable=False)
+    phone: Mapped[str] = mapped_column(String(length=CAFE_PHONE_MAX_LENGTH), nullable=False)
     description: Mapped[str | None] = mapped_column(String(), nullable=True)
     photo_id: Mapped[uuid.UUID | None] = mapped_column(UUID, nullable=True)
     managers: Mapped[list['User']] = relationship(
@@ -53,8 +44,4 @@ class Cafe(Base):
     )
 
     def __repr__(self) -> str:
-        return (
-            f'{super().__repr__()} '
-            f'name={self.name}, '
-            f'address={self.address}'
-        )
+        return f'{super().__repr__()} name={self.name}, address={self.address}'

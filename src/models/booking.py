@@ -10,13 +10,12 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from core.base_model import Base
+from core.enums import BookingStatus
 from models.cafe import Cafe
 from models.table import Table
 from models.time_slot import TimeSlot
 from models.user import User
-
-from core.base_model import Base
-from core.enum import BookingStatus
 
 
 class Booking(Base):

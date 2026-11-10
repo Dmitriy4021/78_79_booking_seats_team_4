@@ -10,11 +10,10 @@ from pydantic import (
 
 from schemas.base import BaseSchema
 from schemas.cafe import CafeShortInfo
+from schemas.validators import validate_not_none
 
-NULL_TIME_SLOT_FIELD_ERROR = 'Field {field_name} must not be null.'
 ZERO_DURATION_TIME_SLOT_ERROR = (
-    'Time slot start and end times must differ. '
-    'Received start_time={start_time}, end_time={end_time}.'
+    'Time slot start and end times must differ. Received start_time={start_time}, end_time={end_time}.'
 )
 
 
@@ -58,12 +57,7 @@ class TimeSlotUpdate(TimeSlotBase):
         validation_info: ValidationInfo,
     ) -> object:
         """Reject null values for explicitly provided fields."""
-        if time_slot_field_value is None:
-            field_name = validation_info.field_name
-            raise ValueError(
-                NULL_TIME_SLOT_FIELD_ERROR.format(field_name=field_name)
-            )
-        return time_slot_field_value
+        return validate_not_none(time_slot_field_value, validation_info)
 
 
 class TimeSlotShortInfo(TimeSlotBase):

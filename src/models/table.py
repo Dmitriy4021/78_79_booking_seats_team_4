@@ -1,9 +1,8 @@
 from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from models.cafe import Cafe
-
 from core.base_model import Base
+from models.cafe import Cafe
 
 
 class Table(Base):
@@ -22,8 +21,4 @@ class Table(Base):
     cafe: Mapped['Cafe'] = relationship()
 
     def __repr__(self) -> str:
-        return (
-            f'{super().__repr__()} '
-            f'cafe_id={self.cafe_id}, '
-            f'seat_number={self.seat_number}'
-        )
+        return f'{super().__repr__()} cafe_id={self.cafe_id}, seat_number={self.seat_number}'
