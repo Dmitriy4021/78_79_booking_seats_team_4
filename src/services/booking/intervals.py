@@ -1,5 +1,7 @@
 import datetime as dt
 
+from exceptions import UnprocessableError
+
 from core.constants import BOOKING_TIMEZONE
 
 INVALID_BOOKING_INTERVAL_ERROR = 'Booking start {booking_start} must be earlier than end {booking_end}.'
@@ -19,7 +21,7 @@ def validate_booking_interval(
     Comparing naive and aware datetimes raises TypeError.
     """
     if booking_start >= booking_end:
-        raise ValueError(
+        raise UnprocessableError(
             INVALID_BOOKING_INTERVAL_ERROR.format(booking_start=booking_start, booking_end=booking_end)
         )
 
@@ -46,6 +48,6 @@ def validate_booking_start_time(
     Comparing naive and aware datetimes raises TypeError.
     """
     if booking_start < current_datetime:
-        raise ValueError(
+        raise UnprocessableError(
             PAST_BOOKING_START_ERROR.format(booking_start=booking_start, current_datetime=current_datetime)
         )
