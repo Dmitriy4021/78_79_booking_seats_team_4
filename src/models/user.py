@@ -30,29 +30,14 @@ class User(Base):
 
     __table_args__ = (
         CheckConstraint(
-            sqltext='email IS NOT NULL OR phone IS NOT NULL',
-            name='email_or_phone_required_to_be_filled'
+            sqltext='email IS NOT NULL OR phone IS NOT NULL', name='email_or_phone_required_to_be_filled'
         ),
     )
-    username: Mapped[str] = mapped_column(
-        String(length=USER_NAME_MAX_LENGTH)
-    )
-    password_hash: Mapped[str] = mapped_column(
-        String(length=USER_HASHED_PASSWORD_MAX_LENGTH),
-        nullable=False
-    )
-    email: Mapped[str | None] = mapped_column(
-        String(length=USER_EMAIL_MAX_LENGTH),
-        unique=True
-    )
-    phone: Mapped[str | None] = mapped_column(
-        String(length=USER_PHONE_MAX_LENGTH),
-        unique=True
-    )
-    tg_id: Mapped[str | None] = mapped_column(
-        String(USER_TELEGRAM_MAX_LENGTH),
-        unique=True
-    )
+    username: Mapped[str] = mapped_column(String(length=USER_NAME_MAX_LENGTH))
+    password_hash: Mapped[str] = mapped_column(String(length=USER_HASHED_PASSWORD_MAX_LENGTH), nullable=False)
+    email: Mapped[str | None] = mapped_column(String(length=USER_EMAIL_MAX_LENGTH), unique=True)
+    phone: Mapped[str | None] = mapped_column(String(length=USER_PHONE_MAX_LENGTH), unique=True)
+    tg_id: Mapped[str | None] = mapped_column(String(USER_TELEGRAM_MAX_LENGTH), unique=True)
     role: Mapped[UserRole] = mapped_column(Enum(UserRole))
 
     managed_cafes: Mapped[list['Cafe']] = relationship(
