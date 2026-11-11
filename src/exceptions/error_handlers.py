@@ -8,6 +8,8 @@ from .base import AppError
 
 APP_ERROR_LOG_MESSAGE = '{method} {path}: {error_message} (status_code={status_code})'
 VALIDATION_ERROR_LOG_MESSAGE = 'Request validation failed: {error_message}'
+UNEXPECTED_ERROR_MESSAGE = 'Internal server error'
+UNEXPECTED_ERROR_LOG_MESSAGE = 'Unexpected error: {method} {path}'
 
 
 def _error_handler_response(
@@ -82,6 +84,22 @@ async def request_validation_error_handler(
     )
 
 
+async def unexpected_error_handler(
+    request: Request,
+    exc: Exception,
+) -> JSONResponse:
+    """Handle unexpected errors."""
+    logger.opt(exception=exc).error(
+        UNEXPECTED_ERROR_LOG_MESSAGE,
+        method=request.method,
+        path=request.url.path,
+    )
+    return _error_handler_response(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        message=UNEXPECTED_ERROR_MESSAGE,
+    )
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     """Attach all exception handlers to the application."""
     app.add_exception_handler(
@@ -95,4 +113,8 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(
         RequestValidationError,
         request_validation_error_handler,
+    )  # type: ignore
+    app.add_exception_handler(
+        Exception,
+        unexpected_error_handler,
     )  # type: ignore
