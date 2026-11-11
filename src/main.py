@@ -6,9 +6,9 @@ from fastapi import FastAPI
 from loguru import logger
 
 from api.routers import v1_api_router
-from core.db import async_engine
 from core.logging import configure_loguru
 from core.settings import settings
+from dependencies.db import async_engine
 from exceptions import register_exception_handlers
 
 LIFESPAN_APP_STARTING_LOG_MESSAGE = 'Starting {} ({})'
