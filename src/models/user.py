@@ -1,7 +1,7 @@
-from enum import StrEnum
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint, Enum, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.base_model import Base
 from core.constants import (
@@ -11,14 +11,10 @@ from core.constants import (
     USER_PHONE_MAX_LENGTH,
     USER_TELEGRAM_MAX_LENGTH,
 )
+from core.enums import UserRole
 
-
-class UserRole(StrEnum):
-    """Roles of the system users."""
-
-    ADMIN = 'ADMIN'
-    MANAGER = 'MANAGER'
-    USER = 'USER'
+if TYPE_CHECKING:
+    from models.cafe import Cafe
 
 
 class User(Base):
@@ -27,29 +23,20 @@ class User(Base):
     __table_args__ = (
         CheckConstraint(
             sqltext='email IS NOT NULL OR phone IS NOT NULL',
-            name='email_or_phone_required_to_be_filled'
+            name='email_or_phone_required_to_be_filled',
         ),
     )
-    username: Mapped[str] = mapped_column(
-        String(length=USER_NAME_MAX_LENGTH)
-    )
-    password_hash: Mapped[str] = mapped_column(
-        String(length=USER_HASHED_PASSWORD_MAX_LENGTH),
-        nullable=False
-    )
-    email: Mapped[str | None] = mapped_column(
-        String(length=USER_EMAIL_MAX_LENGTH),
-        unique=True
-    )
-    phone: Mapped[str | None] = mapped_column(
-        String(length=USER_PHONE_MAX_LENGTH),
-        unique=True
-    )
-    tg_id: Mapped[str | None] = mapped_column(
-        String(USER_TELEGRAM_MAX_LENGTH),
-        unique=True
-    )
+    username: Mapped[str] = mapped_column(String(length=USER_NAME_MAX_LENGTH))
+    password_hash: Mapped[str] = mapped_column(String(length=USER_HASHED_PASSWORD_MAX_LENGTH), nullable=False)
+    email: Mapped[str | None] = mapped_column(String(length=USER_EMAIL_MAX_LENGTH), unique=True)
+    phone: Mapped[str | None] = mapped_column(String(length=USER_PHONE_MAX_LENGTH), unique=True)
+    tg_id: Mapped[str | None] = mapped_column(String(USER_TELEGRAM_MAX_LENGTH), unique=True)
     role: Mapped[UserRole] = mapped_column(Enum(UserRole))
+
+    managed_cafes: Mapped[list['Cafe']] = relationship(
+        secondary='cafe_managers',
+        back_populates='managers',
+    )
 
     def __repr__(self) -> str:
         return f'{super().__repr__()} with username: {self.username}'

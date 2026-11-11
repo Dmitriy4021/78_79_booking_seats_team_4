@@ -1,5 +1,5 @@
-from src.crud.base import CRUDBase
-from src.models.user import User
+from crud.base import CRUDBase
+from models.user import User
 
 
 class CRUDUser(CRUDBase[User]):

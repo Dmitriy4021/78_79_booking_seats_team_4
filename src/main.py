@@ -6,10 +6,10 @@ from fastapi import FastAPI
 from loguru import logger
 
 from api.routers import v1_api_router
-
-from core.db import async_engine
 from core.logging import configure_loguru
 from core.settings import settings
+from dependencies.db import async_engine
+from exceptions import register_exception_handlers
 
 LIFESPAN_APP_STARTING_LOG_MESSAGE = 'Starting {} ({})'
 LIFESPAN_APP_SHUTTING_DOWN_LOG_MESSAGE = 'Shutting down'
@@ -38,6 +38,9 @@ app = FastAPI(
     description=settings.description,
     lifespan=lifespan,
 )
+
+
+register_exception_handlers(app)
 
 
 app.include_router(v1_api_router)

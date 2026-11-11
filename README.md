@@ -13,6 +13,10 @@ Backend API for browsing cafes; viewing food menus, current promotions; booking 
 
 ## 📃Documentation
 
+## 🗄️ Database Schema
+
+The database structure is available in the [ER Diagram](https://app.eraser.io/workspace/VDERftllYA5yLdWwIjNU)
+
 ## 🤵 Team
 
 <table>
@@ -94,5 +98,17 @@ Backend API for browsing cafes; viewing food menus, current promotions; booking 
         </td>
     </tr>
     <tr>
-    <!-- TODO: ADD DMITRY -->
+        <td>
+            <a href="https://github.com/Dmitriy4021">
+                <img src="https://github.com/Dmitriy4021.png?size=100px" alt="Dmitriy" width="100" height="100">
+            </a>
+        </td>
+        <td><a href="https://github.com/Dmitriy4021">Dmitriy</a></td>
+        <!-- <td><a href="mailto:didenko.audre@ya.ru">didenko.audre@ya.ru</a></td> -->
+        <td>
+            <ul>
+                <li>Project Structure</li>
+            </ul>
+        </td>
+    </tr>
 </table>

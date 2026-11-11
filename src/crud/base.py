@@ -66,13 +66,3 @@ class CRUDBase[ModelType]:
 
         await session.flush()
         return db_obj
-
-    async def remove(
-        self,
-        db_obj: ModelType,
-        session: AsyncSession,
-    ) -> ModelType:
-        """Universal method to deactivate a record."""
-        db_obj.is_active = False
-        await session.flush()
-        return db_obj
