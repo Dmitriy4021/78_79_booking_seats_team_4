@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from core.base_model import Base
 from core.constants import (
     USER_EMAIL_MAX_LENGTH,
+    USER_ENUM_DEFAULT_LENGTH,
     USER_HASHED_PASSWORD_MAX_LENGTH,
     USER_NAME_MAX_LENGTH,
     USER_PHONE_MAX_LENGTH,
@@ -28,10 +29,24 @@ class User(Base):
     )
     username: Mapped[str] = mapped_column(String(length=USER_NAME_MAX_LENGTH))
     password_hash: Mapped[str] = mapped_column(String(length=USER_HASHED_PASSWORD_MAX_LENGTH), nullable=False)
-    email: Mapped[str | None] = mapped_column(String(length=USER_EMAIL_MAX_LENGTH), unique=True)
-    phone: Mapped[str | None] = mapped_column(String(length=USER_PHONE_MAX_LENGTH), unique=True)
-    tg_id: Mapped[str | None] = mapped_column(String(USER_TELEGRAM_MAX_LENGTH), unique=True)
-    role: Mapped[UserRole] = mapped_column(Enum(UserRole))
+    email: Mapped[str | None] = mapped_column(
+        String(length=USER_EMAIL_MAX_LENGTH), unique=True, nullable=True
+    )
+    phone: Mapped[str | None] = mapped_column(
+        String(length=USER_PHONE_MAX_LENGTH), unique=True, nullable=True
+    )
+    tg_id: Mapped[str | None] = mapped_column(String(USER_TELEGRAM_MAX_LENGTH), unique=True, nullable=True)
+    role: Mapped[UserRole] = mapped_column(
+        Enum(
+            UserRole,
+            name='user_role',
+            native_enum=False,
+            length=USER_ENUM_DEFAULT_LENGTH,
+            values_callable=lambda roles: [role.value for role in roles],
+        ),
+        default=UserRole.USER,
+        server_default=UserRole.USER,
+    )
 
     managed_cafes: Mapped[list['Cafe']] = relationship(
         secondary='cafe_managers',
