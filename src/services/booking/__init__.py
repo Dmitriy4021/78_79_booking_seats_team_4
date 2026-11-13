@@ -1,1 +1,1 @@
-"""Booking services and interval helpers."""
+"""Booking service logic and business validation."""
