@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from core.constants import ENCODING
@@ -35,6 +36,12 @@ class Settings(BaseSettings):
     redis_db: int = 0
     redis_password: str | None = None
     redis_max_connections: int = 10
+
+    # Media settings
+    media_max_bytes: int = Field(default=5 * 1024 * 1024, gt=0)
+    """The biggest allowed uploaded file, in bytes (the spec: 5 MB)."""
+    media_max_pixels: int = Field(default=25_000_000, gt=0)
+    """The biggest allowed ``width * height`` of an uploaded image."""
 
     # Logging settings
     log_level: Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'] = 'INFO'

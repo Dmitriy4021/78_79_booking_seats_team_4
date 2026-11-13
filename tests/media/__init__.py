@@ -1,1 +1,1 @@
-"""Test media (images) features."""
+"""Test media features."""
