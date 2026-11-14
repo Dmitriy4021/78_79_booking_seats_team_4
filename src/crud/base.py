@@ -1,16 +1,19 @@
+from collections.abc import Sequence
 from typing import Any
 
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.base_model import Base
 
-class CRUDBase[ModelType]:
+
+class CRUDBase[ModelT: Base]:
     """Universal base CRUD class for performing common operations."""
 
     def __init__(
         self,
-        model: type[ModelType],
+        model: type[ModelT],
     ) -> None:
         self.model = model
 
@@ -20,7 +23,7 @@ class CRUDBase[ModelType]:
         session: AsyncSession,
         attr_name: str = 'id',
         is_active: bool | None = None,
-    ) -> ModelType | None:
+    ) -> ModelT | None:
         """Retrieve the first model instance matching the specified attribute value.
 
         Build and execute a SELECT query filtering model instances by the
@@ -50,7 +53,7 @@ class CRUDBase[ModelType]:
         self,
         session: AsyncSession,
         is_active: bool | None = None,
-    ) -> list[ModelType]:
+    ) -> Sequence[ModelT]:
         """Universal method to get all objects of the specified model."""
         query = select(self.model)
 
@@ -63,7 +66,7 @@ class CRUDBase[ModelType]:
         self,
         obj_in: BaseModel,
         session: AsyncSession,
-    ) -> ModelType:
+    ) -> ModelT:
         """Universal method to add a record to the database."""
         db_obj = self.model(**obj_in.model_dump())
         session.add(db_obj)
@@ -72,10 +75,10 @@ class CRUDBase[ModelType]:
 
     async def update(
         self,
-        db_obj: ModelType,
+        db_obj: ModelT,
         obj_in: BaseModel,
         session: AsyncSession,
-    ) -> ModelType:
+    ) -> ModelT:
         """Universal method to update a record by its ID."""
         update_data = obj_in.model_dump(exclude_unset=True)
 

@@ -33,9 +33,6 @@ def validate_booking_date(booking_date: dt.date) -> dt.date:
     return booking_date
 
 
-BookingDate = Annotated[dt.date, AfterValidator(validate_booking_date)]
-
-
 class BookingTableSlot(BaseSchema):
     """A table and time slot pair for a booking."""
 
@@ -76,7 +73,10 @@ class BookingCreate(BaseSchema):
 
     cafe_id: int
     tables_slots: BookingTableSlots
-    booking_date: BookingDate
+    booking_date: Annotated[
+        dt.date,
+        AfterValidator(validate_booking_date),
+    ]
     guest_number: PositiveInt
     note: str | None = None
 
@@ -85,7 +85,8 @@ class BookingUpdate(BaseSchema):
     """Input data for partially updating a booking."""
 
     tables_slots: BookingTableSlots | None = None
-    booking_date: BookingDate | None = None
+    # TODO: Apply role-aware date restrictions when updating a booking in the service.
+    booking_date: dt.date | None = None
     guest_number: PositiveInt | None = None
     note: str | None = None
     status: BookingStatus | None = None

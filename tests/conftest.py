@@ -10,6 +10,8 @@ import pytest
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from tests.typings import LoginAs
+
 os.environ.setdefault('POSTGRES_USER', 'test')
 os.environ.setdefault('POSTGRES_PASSWORD', 'test')
 os.environ.setdefault('POSTGRES_DB', 'test')
@@ -71,3 +73,20 @@ async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
         base_url='http://test',
     ) as http_client:
         yield http_client
+
+
+@pytest.fixture
+def login_as(app: FastAPI) -> LoginAs:
+    """Choose who ``get_current_user`` returns.
+
+    ``None`` removes the override.
+    """
+    from dependencies.user import get_current_user
+
+    def _login(user: User | None) -> None:
+        if user is None:
+            app.dependency_overrides.pop(get_current_user, None)
+        else:
+            app.dependency_overrides[get_current_user] = lambda: user
+
+    return _login
