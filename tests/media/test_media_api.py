@@ -8,7 +8,6 @@ from fastapi import FastAPI, status
 
 from core.settings import settings
 from dependencies.services import get_media_service
-from models.user import User
 from services.media import MediaService
 from tests.media.helpers import JPEG_MAGIC, describe, make_image_bytes
 from tests.typings import LoginAs
@@ -35,11 +34,8 @@ async def upload(
 # --- POST /media --------------------------------------------------------------------------------------------
 
 
-async def test_upload_then_download(
-    client: httpx.AsyncClient, login_as: LoginAs, admin: User
-) -> None:
-    login_as(admin)
-
+@pytest.mark.usefixtures('as_admin')
+async def test_upload_then_download(client: httpx.AsyncClient, login_as: LoginAs) -> None:
     created = await upload(client, content=PNG)
 
     assert created.status_code == status.HTTP_201_CREATED
@@ -56,19 +52,15 @@ async def test_upload_then_download(
     assert describe(fetched.content) == ('JPEG', 'RGB', (30, 20))
 
 
-async def test_manager_can_upload(client: httpx.AsyncClient, login_as: LoginAs, manager: User) -> None:
-    login_as(manager)
-
+@pytest.mark.usefixtures('as_manager')
+async def test_manager_can_upload(client: httpx.AsyncClient) -> None:
     response = await upload(client, content=make_image_bytes('JPEG'), name='p.jpg', mime='image/jpeg')
 
     assert response.status_code == status.HTTP_201_CREATED
 
 
-async def test_regular_user_gets_403(
-    client: httpx.AsyncClient, login_as: LoginAs, regular_user: User
-) -> None:
-    login_as(regular_user)
-
+@pytest.mark.usefixtures('as_regular_user')
+async def test_regular_user_gets_403(client: httpx.AsyncClient) -> None:
     response = await upload(client, content=PNG)
 
     assert response.status_code == status.HTTP_403_FORBIDDEN
@@ -76,9 +68,8 @@ async def test_regular_user_gets_403(
     assert response.json()['message']
 
 
-async def test_non_image_gets_400(client: httpx.AsyncClient, login_as: LoginAs, admin: User) -> None:
-    login_as(admin)
-
+@pytest.mark.usefixtures('as_admin')
+async def test_non_image_gets_400(client: httpx.AsyncClient) -> None:
     # The client claims it's a PNG but the content is gibberish.
     response = await upload(client, content=b'not an image', name='fake.png', mime='image/png')
 
@@ -86,9 +77,8 @@ async def test_non_image_gets_400(client: httpx.AsyncClient, login_as: LoginAs, 
     assert response.json()['code'] == status.HTTP_400_BAD_REQUEST
 
 
-async def test_gif_gets_400(client: httpx.AsyncClient, login_as: LoginAs, admin: User) -> None:
-    login_as(admin)
-
+@pytest.mark.usefixtures('as_admin')
+async def test_gif_gets_400(client: httpx.AsyncClient) -> None:
     response = await upload(
         client, content=make_image_bytes('GIF', size=(8, 8)), name='a.gif', mime='image/gif'
     )
@@ -96,20 +86,16 @@ async def test_gif_gets_400(client: httpx.AsyncClient, login_as: LoginAs, admin:
     assert response.status_code == status.HTTP_400_BAD_REQUEST
 
 
-async def test_empty_file_gets_400(client: httpx.AsyncClient, login_as: LoginAs, admin: User) -> None:
-    login_as(admin)
-
+@pytest.mark.usefixtures('as_admin')
+async def test_empty_file_gets_400(client: httpx.AsyncClient) -> None:
     response = await upload(client, content=b'')
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
 
 
-async def test_oversized_file_gets_400(
-    monkeypatch: pytest.MonkeyPatch, client: httpx.AsyncClient, login_as: LoginAs, admin: User
-) -> None:
+@pytest.mark.usefixtures('as_admin')
+async def test_oversized_file_gets_400(monkeypatch: pytest.MonkeyPatch, client: httpx.AsyncClient) -> None:
     monkeypatch.setattr(settings, 'media_max_bytes', 1000)
-    login_as(admin)
-
     response = await upload(client, content=b'x' * 2000)
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
@@ -118,11 +104,8 @@ async def test_oversized_file_gets_400(
     assert response.json()['code'] == status.HTTP_400_BAD_REQUEST
 
 
-async def test_missing_file_field_gets_422_custom_error(
-    client: httpx.AsyncClient, login_as: LoginAs, admin: User
-) -> None:
-    login_as(admin)
-
+@pytest.mark.usefixtures('as_admin')
+async def test_missing_file_field_gets_422_custom_error(client: httpx.AsyncClient) -> None:
     response = await client.post(MEDIA_URL, data={'something': 'else'})
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
