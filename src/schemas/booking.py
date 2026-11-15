@@ -2,6 +2,7 @@ import datetime as dt
 from typing import Annotated
 
 from pydantic import AfterValidator, ConfigDict, Field, PositiveInt, ValidationInfo, field_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from core.constants import BOOKING_TIMEZONE, MIN_BOOKING_TABLE_SLOTS
 from core.enums import BookingStatus
@@ -82,15 +83,19 @@ class BookingCreate(BaseSchema):
 
 
 class BookingUpdate(BaseSchema):
-    """Input data for partially updating a booking."""
+    """Input data for partially updating a booking.
 
-    tables_slots: BookingTableSlots | None = None
-    # TODO: Apply role-aware date restrictions when updating a booking in the service.
-    booking_date: dt.date | None = None
-    guest_number: PositiveInt | None = None
-    note: str | None = None
-    status: BookingStatus | None = None
-    is_active: bool | None = None
+    Fields may be omitted but cannot explicitly contain null.
+    model_dump(exclude_unset=True) includes only explicitly supplied fields.
+    Date restrictions depend on access rights and are checked by the service.
+    """
+
+    tables_slots: BookingTableSlots | SkipJsonSchema[None] = Field(default_factory=lambda: None)
+    booking_date: dt.date | SkipJsonSchema[None] = Field(default_factory=lambda: None)
+    guest_number: PositiveInt | SkipJsonSchema[None] = Field(default_factory=lambda: None)
+    note: str | SkipJsonSchema[None] = Field(default_factory=lambda: None)
+    status: BookingStatus | SkipJsonSchema[None] = Field(default_factory=lambda: None)
+    is_active: bool | SkipJsonSchema[None] = Field(default_factory=lambda: None)
 
     @field_validator(
         'tables_slots', 'booking_date', 'guest_number', 'note', 'status', 'is_active', mode='before'

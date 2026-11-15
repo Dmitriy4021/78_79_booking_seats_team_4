@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import Depends
 
 from dependencies.db import SessionDep
+from services.booking.service import BookingService
 from services.media import MediaService
 
 
@@ -25,3 +26,11 @@ def get_media_service(session: SessionDep) -> MediaService:
 
 
 MediaServiceDep = Annotated[MediaService, Depends(get_media_service)]
+
+
+def get_booking_service(session: SessionDep) -> BookingService:
+    """Provide the booking service using the current request's session."""
+    return BookingService(session)
+
+
+BookingServiceDep = Annotated[BookingService, Depends(get_booking_service)]
