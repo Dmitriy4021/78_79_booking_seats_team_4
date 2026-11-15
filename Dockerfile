@@ -31,6 +31,8 @@ ENV UV_PYTHON="python3.12" \
 
 WORKDIR /app
 
+RUN mkdir -p /app/.logs
+
 COPY --chown=$USER_ID:$GROUP_ID pyproject.toml entrypoint.sh /app/
 
 RUN <<EOF

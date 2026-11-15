@@ -13,7 +13,7 @@ from fastapi import APIRouter, File, Response, UploadFile, status
 
 from core.settings import settings
 from dependencies.services import MediaServiceDep
-from dependencies.user import CurrentLoggingUser
+from dependencies.user import CurrentUser
 from schemas.error import CustomError
 from schemas.media import MediaInfo
 
@@ -55,7 +55,7 @@ router = APIRouter()
 )
 async def upload_media(
     file: Annotated[UploadFile, File(description='Image file: JPG or PNG, up to 5 MB')],
-    current_user: CurrentLoggingUser,
+    current_user: CurrentUser,
     service: MediaServiceDep,
 ) -> MediaInfo:
     """Upload an image (``POST /media``).

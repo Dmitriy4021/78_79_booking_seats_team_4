@@ -46,8 +46,8 @@ class Settings(BaseSettings):
     # Logging settings
     log_level: Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'] = 'INFO'
     log_dir: Path = BASE_DIR / '.logs'
-    log_max_bytes: int = 5 * 1024 * 1024
-    log_backup_count: int = 5
+    log_max_bytes: int = Field(default=5 * 1024 * 1024, gt=0)
+    log_backup_count: int = Field(default=5, ge=0)
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / '../infra/.env',
