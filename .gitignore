@@ -10,7 +10,7 @@ wheels/
 # Virtual environments
 .venv
 .env
-uv.lock
+# uv.lock
 
 # Logs
 .logs/
