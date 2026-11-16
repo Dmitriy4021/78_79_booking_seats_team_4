@@ -41,7 +41,6 @@ FORBIDDEN_LOG_MESSAGE = 'Image upload forbidden for role {}'
 INVALID_LOG_MESSAGE = 'Invalid image - upload was rejected: {}'
 FAILED_LOG_MESSAGE = 'Image upload failed: {}'
 MISSING_REFERENCE_LOG_MESSAGE = 'Reference to a missing image: {}'
-SUCCESS_LOG_MESSAGE = 'Created record in table "media": id={}, size={} bytes, uploaded_by={}'
 
 
 class MediaService:
@@ -123,7 +122,6 @@ class MediaService:
             logger.exception(FAILED_LOG_MESSAGE, exc)
             raise UnprocessableError(SAVE_ERROR_MESSAGE) from exc
 
-        logger.info(SUCCESS_LOG_MESSAGE, media.id, media.size, user.id)
         return media
 
     async def get_image(self, media_id: uuid.UUID) -> bytes:

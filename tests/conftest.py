@@ -90,3 +90,24 @@ def login_as(app: FastAPI) -> LoginAs:
             app.dependency_overrides[get_current_user] = lambda: user
 
     return _login
+
+
+@pytest.fixture
+def as_admin(login_as: LoginAs, admin: User) -> User:
+    """Login as an admin."""
+    login_as(admin)
+    return admin
+
+
+@pytest.fixture
+def as_manager(login_as: LoginAs, manager: User) -> User:
+    """Login as a manager."""
+    login_as(manager)
+    return manager
+
+
+@pytest.fixture
+def as_regular_user(login_as: LoginAs, regular_user: User) -> User:
+    """Login as a regular user."""
+    login_as(regular_user)
+    return regular_user

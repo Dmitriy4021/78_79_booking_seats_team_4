@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.enums import BookingStatus, UserRole
 from crud.booking import booking_crud
+from crud.cafe import cafe_crud
 from exceptions import BadRequestError, ForbiddenError, UnprocessableError
 from models.booking import Booking
 from models.table import Table
@@ -31,27 +32,33 @@ BOOKING_USER_NON_EDITABLE_STATUSES = (
 )
 
 
-def validate_booking_access(
+async def validate_booking_access(
     booking: Booking,
     current_user: User,
+    session: AsyncSession,
 ) -> bool:
     """Check access and return whether staff privileges apply to this booking.
 
-    Administrators have staff access to every booking. Managers currently have
-    the same access until the shared cafe membership check is available.
-    Other users can access only their own bookings and receive False.
+    Administrators have staff access to every booking. Managers have staff
+    access only in assigned cafes. In other cafes, managers can access only
+    their own bookings with client restrictions. Other users can access only
+    their own bookings and receive False.
 
-    Pass the returned flag to the status and time update validators. False
-    means owner access with client restrictions, not a denial of access.
+    The status and time update validators use the returned flag. False means
+    owner access with client restrictions, not a denial of access.
     Raise ForbiddenError if neither staff nor owner access is allowed.
     """
     if current_user.role == UserRole.ADMIN:
         return True
 
     if current_user.role == UserRole.MANAGER:
-        # TODO: Grant staff access only after the shared CRUDCafe membership check.
-        # For other cafes, allow only the manager's own bookings with client restrictions.
-        return True
+        is_cafe_manager = await cafe_crud.is_cafe_manager(
+            cafe_id=booking.cafe_id,
+            manager_id=current_user.id,
+            session=session,
+        )
+        if is_cafe_manager:
+            return True
 
     if booking.user_id != current_user.id:
         raise ForbiddenError(BOOKING_ACCESS_FORBIDDEN_ERROR)
@@ -77,8 +84,8 @@ def validate_booking_update_status(
 ) -> None:
     """Validate status changes after checking access to the booking.
 
-    Use the flag returned by validate_booking_access, including manager cafe
-    membership once available. Staff can update any status. Clients can edit
+    The staff access flag comes from validate_booking_access, including manager
+    cafe membership. Staff can update any status. Clients can edit
     only BOOKING records and can explicitly request only CANCELED.
     """
     if has_staff_access:
@@ -101,9 +108,9 @@ def validate_booking_update_time(
     """Reject client updates once the existing booking has started.
 
     Both datetime arguments must be timezone-aware.
-    Use the start time of the existing booking, before applying any changes.
-    Call after validate_booking_access and pass its returned staff access flag,
-    including manager cafe membership once available. Staff bypass this restriction.
+    booking_start represents the existing booking's start before any changes.
+    The staff access flag comes from validate_booking_access, including manager
+    cafe membership. Staff bypass this restriction.
     """
     if has_staff_access:
         return

@@ -11,6 +11,7 @@ from core.redis import create_redis
 from core.settings import settings
 from dependencies.db import async_engine
 from exceptions import register_exception_handlers
+from middlewares import RequestLoggingMiddleware
 
 LIFESPAN_APP_STARTING_LOG_MESSAGE = 'Starting {} ({})'
 LIFESPAN_APP_SHUTTING_DOWN_LOG_MESSAGE = 'Shutting down'
@@ -44,6 +45,7 @@ app = FastAPI(
 
 
 register_exception_handlers(app)
+app.add_middleware(RequestLoggingMiddleware)
 
 
 app.include_router(v1_api_router)

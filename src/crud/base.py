@@ -1,11 +1,37 @@
 from collections.abc import Sequence
 from typing import Any
 
+from loguru import logger
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.base_model import Base
+
+# TODO: anything else?
+SENSITIVE_FIELDS = frozenset({'password', 'password_hash', 'token'})
+REDACTED = '***'
+
+CREATED_LOG_MESSAGE = 'Created record in table "{}": id={}, params={}'
+UPDATED_LOG_MESSAGE = 'Updated record in table "{}": id={}, changes={}'
+
+
+def sanitize_for_logs(values: dict[str, Any]) -> dict[str, Any]:
+    """Make field values safe to log.
+
+    * Sensitive fields are replaced with ``***``;
+    * Binary values (e.g. images) are replaced with their size;
+    * Other things are logged as is.
+    """
+    result: dict[str, Any] = {}
+    for name, value in values.items():
+        if name in SENSITIVE_FIELDS:
+            result[name] = REDACTED
+        elif isinstance(value, bytes | bytearray | memoryview):
+            result[name] = f'<{len(value)} bytes>'
+        else:
+            result[name] = value
+    return result
 
 
 class CRUDBase[ModelT: Base]:
@@ -71,6 +97,9 @@ class CRUDBase[ModelT: Base]:
         db_obj = self.model(**obj_in.model_dump())
         session.add(db_obj)
         await session.flush()
+        logger.info(
+            CREATED_LOG_MESSAGE, self.model.__tablename__, db_obj.id, sanitize_for_logs(obj_in.model_dump())
+        )
         return db_obj
 
     async def update(
@@ -86,4 +115,5 @@ class CRUDBase[ModelT: Base]:
             setattr(db_obj, field, value)
 
         await session.flush()
+        logger.info(UPDATED_LOG_MESSAGE, self.model.__tablename__, db_obj.id, sanitize_for_logs(update_data))
         return db_obj
