@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from core.constants import ENCODING
+from core.constants import ENCODING, REDIS_CACHE_DB
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     # Redis connection settings
     redis_host: str = 'localhost'
     redis_port: int = 6379
-    redis_db: int = 0
+    redis_db: int = REDIS_CACHE_DB
     redis_password: str | None = None
     redis_max_connections: int = 10
 

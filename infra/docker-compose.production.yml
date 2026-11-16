@@ -1,0 +1,142 @@
+name: cafe-seat-booking
+
+volumes:
+  pgdata:
+
+services:
+  app:
+    image: dmitriy4021/cafeseatbookingapi:latest
+    env_file:
+      - ./.env
+    entrypoint: uvicorn
+    command:
+      - main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "${DOCKER_LOG_MAX_SIZE}"
+        max-file: "${DOCKER_LOG_MAX_FILE}"
+    depends_on:
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  db:
+    image: postgres:17-alpine
+    env_file:
+      - ./.env
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - "pgdata:/var/lib/postgresql/data/pgdata"
+    command: >
+      postgres -c max_connections=1000
+               -c shared_buffers=256MB
+               -c effective_cache_size=768MB
+               -c maintenance_work_mem=64MB
+               -c checkpoint_completion_target=0.7
+               -c wal_buffers=16MB
+               -c default_statistics_target=100
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "${DOCKER_LOG_MAX_SIZE}"
+        max-file: "${DOCKER_LOG_MAX_FILE}"
+
+  redis:
+    image: redis:8-alpine
+    env_file:
+      - ./.env
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDIS_PASSWORD"
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "${DOCKER_LOG_MAX_SIZE}"
+        max-file: "${DOCKER_LOG_MAX_FILE}"
+
+  migrate:
+    image: dmitriy4021/cafeseatbookingapi:latest
+    env_file:
+      - ./.env
+    entrypoint: alembic
+    command:
+      - upgrade
+      - head
+    logging:
+      driver: local
+      options:
+        max-size: "${DOCKER_LOG_MAX_SIZE}"
+        max-file: "${DOCKER_LOG_MAX_FILE}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  celery-worker:
+    image: dmitriy4021/cafeseatbookingapi:latest
+    env_file:
+      - ./.env
+    entrypoint: celery
+    command:
+      - -A
+      - core.celery:celery_app
+      - worker
+      - --loglevel=info
+      - --concurrency=${CELERY_PROCESS_MAX_NUM}
+      - --events
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "${DOCKER_LOG_MAX_SIZE}"
+        max-file: "${DOCKER_LOG_MAX_FILE}"
+    depends_on:
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  flower:
+    image: dmitriy4021/cafeseatbookingapi:latest
+    env_file:
+      - ./.env
+    entrypoint: celery
+    command:
+      - -A
+      - core.celery:celery_app
+      - flower
+      - --port=5555
+    ports:
+      - "127.0.0.1:5555:5555"
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "${DOCKER_LOG_MAX_SIZE}"
+        max-file: "${DOCKER_LOG_MAX_FILE}"
+    depends_on:
+      redis:
+        condition: service_healthy

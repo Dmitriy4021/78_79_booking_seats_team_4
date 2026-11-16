@@ -37,3 +37,8 @@ CAFE_PHONE_MAX_LENGTH = 20
 # Media
 MEDIA_ALLOWED_FORMATS = frozenset({'JPEG', 'PNG'})  # other formats are optional
 MEDIA_JPEG_QUALITY = 85  # 1-95
+
+# Redis databases
+REDIS_CACHE_DB = 0  # Cache
+REDIS_CELERY_DB = 1  # Celery broker
+REDIS_CELERY_RESULTS_DB = 2  # Celery results
