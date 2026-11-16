@@ -2,6 +2,7 @@ name: cafe-seat-booking
 
 volumes:
   pgdata:
+  redisdata:
 
 services:
   app:
@@ -61,10 +62,12 @@ services:
     image: redis:8-alpine
     env_file:
       - ./.env
+    volumes:
+      - redisdata:/data
     command:
       - sh
       - -c
-      - exec redis-server --requirepass "$$REDIS_PASSWORD"
+      - exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes
     healthcheck:
       test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping"]
       interval: 5s

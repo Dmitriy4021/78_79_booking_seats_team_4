@@ -33,10 +33,11 @@ WORKDIR /app
 
 RUN mkdir -p /app/.logs
 
-COPY --chown=$USER_ID:$GROUP_ID pyproject.toml entrypoint.sh /app/
+COPY --chown=$USER_ID:$GROUP_ID pyproject.toml uv.lock entrypoint.sh /app/
 
 RUN <<EOF
 uv sync \
+  --locked \
   --no-dev \
   --no-install-project
 EOF
