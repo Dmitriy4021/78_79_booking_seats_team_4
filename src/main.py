@@ -7,6 +7,7 @@ from loguru import logger
 
 from api.routers import v1_api_router
 from core.logging import configure_loguru
+from core.redis import create_redis
 from core.settings import settings
 from dependencies.db import async_engine
 from exceptions import register_exception_handlers
@@ -25,8 +26,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
     * after it - on shutdown.
     """
     logger.info(LIFESPAN_APP_STARTING_LOG_MESSAGE, settings.title, settings.version)
+    app.state.redis = create_redis()
     yield
     logger.info(LIFESPAN_APP_SHUTTING_DOWN_LOG_MESSAGE)
+    await app.state.redis.aclose()
     await async_engine.dispose()
     logger.info(LIFESPAN_APP_STOPPED_LOG_MESSAGE)
 

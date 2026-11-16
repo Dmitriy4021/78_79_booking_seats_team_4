@@ -28,7 +28,9 @@ jobs:
     # проверяем исходный код.
     - name: check code stile
       run: uv run ruff check src/
-
+    # проверяем форматирование.
+    - name: Check code formatting
+      run: uv run ruff format --check src/
 
   build_and_push_to_docker_hub:
     name: Push Docker image to DockerHub
