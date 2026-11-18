@@ -1,4 +1,4 @@
-from core.celery import celery_app
+from tasks.celery_app import celery_app
 
 
 @celery_app.task

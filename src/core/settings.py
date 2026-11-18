@@ -1,5 +1,6 @@
 from pathlib import Path
 from typing import Literal
+from urllib.parse import quote
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -37,6 +38,12 @@ class Settings(BaseSettings):
     redis_password: str | None = None
     redis_max_connections: int = 10
 
+    # RabbitMQ (Celery broker) connection settings
+    rabbitmq_user: str = 'guest'
+    rabbitmq_password: str = 'guest'
+    rabbitmq_host: str = 'localhost'
+    rabbitmq_port: int = 5672
+    rabbitmq_vhost: str = '/'
     # Media settings
     media_max_bytes: int = Field(default=5 * 1024 * 1024, gt=0)
     """The biggest allowed uploaded file, in bytes (the spec: 5 MB)."""
@@ -61,6 +68,14 @@ class Settings(BaseSettings):
         return (
             f'postgresql+asyncpg://{self.postgres_user}:{self.postgres_password}@'
             f'{self.postgres_server}:{self.postgres_port}/{self.postgres_db}'
+        )
+
+    @property
+    def broker_url(self) -> str:
+        """RabbitMQ connection string (Celery broker)."""
+        return (
+            f'amqp://{quote(self.rabbitmq_user, safe="")}:{quote(self.rabbitmq_password, safe="")}@'
+            f'{self.rabbitmq_host}:{self.rabbitmq_port}/{quote(self.rabbitmq_vhost, safe="")}'
         )
 
     @property

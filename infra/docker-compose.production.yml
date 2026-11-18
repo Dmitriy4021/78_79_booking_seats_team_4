@@ -1,14 +1,25 @@
 name: cafe-seat-booking
 
+x-logging: &default-logging
+  driver: local
+  options:
+    max-size: "${DOCKER_LOG_MAX_SIZE:-10m}"
+    max-file: "${DOCKER_LOG_MAX_FILE:-3}"
+
+x-app: &app
+  image: dmitriy4021/cafeseatbookingapi:latest
+  env_file:
+    - ./.env
+  logging: *default-logging
+
 volumes:
   pgdata:
   redisdata:
+  rabbitmqdata:
 
 services:
   app:
-    image: dmitriy4021/cafeseatbookingapi:latest
-    env_file:
-      - ./.env
+    <<: *app
     entrypoint: uvicorn
     command:
       - main:app
@@ -19,13 +30,10 @@ services:
     ports:
       - "8000:8000"
     restart: unless-stopped
-    logging:
-      driver: local
-      options:
-        max-size: "${DOCKER_LOG_MAX_SIZE}"
-        max-file: "${DOCKER_LOG_MAX_FILE}"
     depends_on:
       redis:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
@@ -52,11 +60,7 @@ services:
       timeout: 10s
       retries: 5
     restart: unless-stopped
-    logging:
-      driver: local
-      options:
-        max-size: "${DOCKER_LOG_MAX_SIZE}"
-        max-file: "${DOCKER_LOG_MAX_FILE}"
+    logging: *default-logging
 
   redis:
     image: redis:8-alpine
@@ -75,71 +79,79 @@ services:
       retries: 5
       start_period: 10s
     restart: unless-stopped
-    logging:
-      driver: local
-      options:
-        max-size: "${DOCKER_LOG_MAX_SIZE}"
-        max-file: "${DOCKER_LOG_MAX_FILE}"
+    logging: *default-logging
 
   migrate:
-    image: dmitriy4021/cafeseatbookingapi:latest
-    env_file:
-      - ./.env
+    <<: *app
     entrypoint: alembic
     command:
       - upgrade
       - head
-    logging:
-      driver: local
-      options:
-        max-size: "${DOCKER_LOG_MAX_SIZE}"
-        max-file: "${DOCKER_LOG_MAX_FILE}"
     depends_on:
       db:
         condition: service_healthy
 
   celery-worker:
-    image: dmitriy4021/cafeseatbookingapi:latest
-    env_file:
-      - ./.env
+    <<: *app
     entrypoint: celery
     command:
       - -A
-      - core.celery:celery_app
+      - tasks.celery_app:celery_app
       - worker
+      - -Q
+      - high_priority,default
       - --loglevel=info
-      - --concurrency=${CELERY_PROCESS_MAX_NUM}
-      - --events
-    restart: unless-stopped
-    logging:
-      driver: local
-      options:
-        max-size: "${DOCKER_LOG_MAX_SIZE}"
-        max-file: "${DOCKER_LOG_MAX_FILE}"
+      - --pool=threads
+      - --concurrency=${CELERY_PROCESS_MAX_NUM:-4}
     depends_on:
-      redis:
+      rabbitmq:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+    restart: unless-stopped
 
-  flower:
-    image: dmitriy4021/cafeseatbookingapi:latest
-    env_file:
-      - ./.env
+  celery-beat:
+    <<: *app
     entrypoint: celery
     command:
       - -A
-      - core.celery:celery_app
+      - tasks.celery_app:celery_app
+      - beat
+      - --loglevel=info
+      - --schedule=/tmp/celerybeat-schedule
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  flower:
+    <<: *app
+    entrypoint: celery
+    command:
+      - -A
+      - tasks.celery_app:celery_app
       - flower
       - --port=5555
     ports:
       - "127.0.0.1:5555:5555"
-    restart: unless-stopped
-    logging:
-      driver: local
-      options:
-        max-size: "${DOCKER_LOG_MAX_SIZE}"
-        max-file: "${DOCKER_LOG_MAX_FILE}"
     depends_on:
-      redis:
+      rabbitmq:
         condition: service_healthy
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.2-management-alpine
+    env_file:
+      - ./.env
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    logging: *default-logging
