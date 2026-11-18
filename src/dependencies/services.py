@@ -7,6 +7,7 @@ from fastapi import Depends
 from dependencies.db import SessionDep
 from services.booking.service import BookingService
 from services.media import MediaService
+from services.user import UserService
 
 
 def get_media_service(session: SessionDep) -> MediaService:
@@ -26,6 +27,14 @@ def get_media_service(session: SessionDep) -> MediaService:
 
 
 MediaServiceDep = Annotated[MediaService, Depends(get_media_service)]
+
+
+def get_user_service(session: SessionDep) -> UserService:
+    """Provide service to work with users, including validations and inner manipulations."""
+    return UserService(session)
+
+
+UserServiceDep = Annotated[UserService, Depends(get_user_service)]
 
 
 def get_booking_service(session: SessionDep) -> BookingService:

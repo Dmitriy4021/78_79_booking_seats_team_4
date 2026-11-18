@@ -109,5 +109,14 @@ class AuthData(BaseSchema):
     def validate_login(cls, login: str) -> str:
         """Check login is email or phone number."""
         if '@' in login:
-            return EmailAdapter.validate_python(object=login)
+            return EmailAdapter.validate_python(login)
         return validate_phone_number(login)
+
+
+class TokenData(BaseSchema):
+    """Schema needed to return encoded JWT after authentication."""
+
+    access_token: str
+    token_type: str = 'bearer'
+
+    model_config = ConfigDict(from_attributes=True)

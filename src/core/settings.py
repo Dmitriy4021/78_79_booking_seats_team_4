@@ -1,4 +1,6 @@
 from pathlib import Path
+from secrets import choice
+from string import ascii_letters, digits
 from typing import Literal
 from urllib.parse import quote
 
@@ -8,6 +10,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from core.constants import ENCODING, REDIS_CACHE_DB
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+ASCII_CHARS = ascii_letters + digits
 
 
 class Settings(BaseSettings):
@@ -20,6 +24,11 @@ class Settings(BaseSettings):
         'Backend API for browsing cafes; viewing food menus, current promotions; booking tables and more.'
     )
     api_v1_prefix: str = '/api/v1'
+
+    # Security settings
+    secret_key: str = ''.join([choice(ASCII_CHARS) for _ in range(16)])
+    algorithm: str = 'HS256'
+    access_token_expire_seconds: int = 3600
 
     # CORS settings
     cors_origins: list[str] = ['*']
