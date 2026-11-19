@@ -4,6 +4,7 @@ from sqlalchemy import (
     Date,
     Enum,
     ForeignKey,
+    Index,
     Integer,
     String,
     UniqueConstraint,
@@ -20,6 +21,11 @@ from models.user import User
 
 class Booking(Base):
     """Booking model."""
+
+    __table_args__ = (
+        Index('ix_bookings_user_id_booking_date', 'user_id', 'booking_date'),
+        Index('ix_bookings_cafe_id', 'cafe_id'),
+    )
 
     user_id: Mapped[int] = mapped_column(
         ForeignKey('users.id'),
@@ -64,6 +70,7 @@ class BookingTableSlot(Base):
             'slot_id',
             name='unique_booking_table_slot',
         ),
+        Index('ix_bookingtableslots_table_id', 'table_id'),
     )
 
     booking_id: Mapped[int] = mapped_column(
