@@ -1,12 +1,104 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from crud.base import CRUDBase
 from models.cafe import Cafe, cafe_managers
+from models.user import User
+from schemas.cafe import CafeCreate, CafeUpdate
 
 
 class CRUDCafe(CRUDBase[Cafe]):
     """CRUD operations for the Cafe model."""
+
+    async def create_with_managers(
+        self,
+        obj_in: CafeCreate,
+        session: AsyncSession,
+        managers: list[User],
+    ) -> Cafe:
+        """Create a cafe and assign its managers."""
+        cafe_data = obj_in.model_dump(exclude={'managers_id'})
+
+        db_obj = Cafe(
+            **cafe_data,
+            managers=managers,
+        )
+        session.add(db_obj)
+        await session.flush()
+
+        return db_obj
+
+    async def update_with_managers(
+        self,
+        db_obj: Cafe,
+        obj_in: CafeUpdate,
+        session: AsyncSession,
+        managers: list[User] | None = None,
+    ) -> Cafe:
+        """Update a cafe and its managers."""
+        update_data = obj_in.model_dump(
+            exclude_unset=True,
+            exclude={'managers_id'},
+        )
+
+        for field, value in update_data.items():
+            setattr(db_obj, field, value)
+
+        if managers is not None:
+            db_obj.managers = managers
+
+        await session.flush()
+        return db_obj
+
+    async def get_with_managers(
+        self,
+        cafe_id: int,
+        session: AsyncSession,
+        is_active: bool | None = True,
+    ) -> Cafe | None:
+        """Get a cafe with its managers."""
+        query = (
+            select(Cafe)
+            .options(selectinload(Cafe.managers))
+            .where(Cafe.id == cafe_id)
+        )
+        if is_active is not None:
+            query = query.where(Cafe.is_active == is_active)
+        return (await session.execute(query)).scalars().first()
+
+    async def get_multi(
+        self,
+        session: AsyncSession,
+        is_active: bool | None = None,
+    ) -> list[Cafe]:
+        """Get all cafes with their managers."""
+        query = select(Cafe).options(
+            selectinload(Cafe.managers),
+        )
+        if is_active is not None:
+            query = query.where(Cafe.is_active == is_active)
+
+        return list((await session.execute(query)).scalars().all())
+
+    async def get_by_manager(
+        self,
+        manager_id: int,
+        session: AsyncSession,
+        is_active: bool | None = None,
+    ) -> list[Cafe]:
+        """Get all cafes assigned to a manager."""
+        query = (
+            select(Cafe)
+            .join(cafe_managers, Cafe.id == cafe_managers.c.cafe_id)
+            .options(selectinload(Cafe.managers))
+            .where(cafe_managers.c.manager_id == manager_id)
+        )
+
+        if is_active is not None:
+            query = query.where(Cafe.is_active == is_active)
+
+        return list((await session.execute(query)).scalars().unique().all())
 
     async def is_cafe_manager(
         self,

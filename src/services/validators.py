@@ -5,8 +5,15 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.base_model import Base
+from core.enums import UserRole
 from crud.base import CRUDBase
-from exceptions.base import AppError, BadRequestError, ForbiddenError, NotFoundError
+from exceptions.base import (
+    AppError,
+    BadRequestError,
+    ForbiddenError,
+    NotFoundError,
+    UnprocessableError,
+)
 from models.user import User
 from schemas.base import BaseSchema
 
@@ -93,3 +100,20 @@ def check_forbidden_fields(forbidden_fields: tuple | None, data: dict[str, Any])
     for field in forbidden_fields:
         if field in data.keys():
             raise ForbiddenError
+
+
+def validate_cafe_managers(
+    managers: list[User],
+    manager_ids: list[int],
+) -> None:
+    """Validate users assigned as cafe managers."""
+    if len(managers) != len(set(manager_ids)):
+        raise UnprocessableError(
+            'One or more managers do not exist.'
+        )
+
+    for manager in managers:
+        if manager.role != UserRole.MANAGER or not manager.is_active:
+            raise UnprocessableError(
+                'All cafe managers must have MANAGER role and be active.'
+            )
