@@ -1,0 +1,135 @@
+
+name: Base_FastAPI_SQLAlchemy_PostgreSQL
+
+volumes:
+  pgdata:
+  redisdata:
+  rabbitmqdata:
+
+services:
+  app:
+    build: .
+    volumes:
+      - ..:/workspace:cached
+    working_dir: /workspace/src
+    env_file:
+      - ../infra/.env
+    command: sleep infinity
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    env_file:
+      - ../infra/.env
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - "pgdata:/var/lib/postgresql/data/pgdata"
+    command: >
+      postgres -c max_connections=1000
+               -c shared_buffers=256MB
+               -c effective_cache_size=768MB
+               -c maintenance_work_mem=64MB
+               -c checkpoint_completion_target=0.7
+               -c wal_buffers=16MB
+               -c default_statistics_target=100
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    env_file:
+      - ../infra/.env
+    volumes:
+      - redisdata:/data
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDIS_PASSWORD"
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.2-management-alpine
+    env_file:
+      - ../infra/.env
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  celery-worker:
+    build: .
+    volumes:
+      - ..:/workspace:cached
+    working_dir: /workspace/src
+    env_file:
+      - ../infra/.env
+    command:
+      - /workspace/.venv/bin/python
+      - -m
+      - celery
+      - -A
+      - tasks.celery_app:celery_app
+      - worker
+      - -Q
+      - high_priority,default
+      - --pool=threads
+      - --concurrency=4
+      - --loglevel=info
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    profiles:
+      - develop
+    restart: unless-stopped
+
+  flower:
+    build: .
+    volumes:
+      - ..:/workspace:cached
+    working_dir: /workspace/src
+    env_file:
+      - ../infra/.env
+    command:
+      - /workspace/.venv/bin/python
+      - -m
+      - celery
+      - -A
+      - tasks.celery_app:celery_app
+      - flower
+      - --port=5555
+    ports:
+      - "127.0.0.1:5555:5555"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      celery-worker:
+        condition: service_started
+    profiles:
+      - develop
+    restart: unless-stopped

@@ -1,3 +1,4 @@
+
 name: cafe-seat-booking
 
 x-logging: &default-logging
@@ -28,7 +29,7 @@ services:
       - --port
       - "8000"
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     restart: unless-stopped
     depends_on:
       redis:
@@ -81,6 +82,23 @@ services:
     restart: unless-stopped
     logging: *default-logging
 
+  rabbitmq:
+    image: rabbitmq:4.2-management-alpine
+    env_file:
+      - ./.env
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    logging: *default-logging
+
   migrate:
     <<: *app
     entrypoint: alembic
@@ -122,6 +140,8 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   flower:
@@ -138,20 +158,3 @@ services:
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
-
-  rabbitmq:
-    image: rabbitmq:4.2-management-alpine
-    env_file:
-      - ./.env
-    volumes:
-      - rabbitmqdata:/var/lib/rabbitmq
-    ports:
-      - "127.0.0.1:15672:15672"
-    healthcheck:
-      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
-      interval: 15s
-      timeout: 10s
-      retries: 5
-      start_period: 30s
-    restart: unless-stopped
-    logging: *default-logging

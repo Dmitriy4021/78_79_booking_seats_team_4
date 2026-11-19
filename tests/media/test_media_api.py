@@ -115,9 +115,7 @@ async def test_missing_file_field_gets_422_custom_error(client: httpx.AsyncClien
     assert 'file' in body['message']
 
 
-@pytest.mark.skip(
-    reason='Authentication is not implemented yet (get_current_user)'
-)
+@pytest.mark.skip(reason='Authentication is not implemented yet (get_current_user)')
 async def test_unauthenticated_upload_gets_401(client: httpx.AsyncClient) -> None:
     response = await upload(client, content=PNG)
 

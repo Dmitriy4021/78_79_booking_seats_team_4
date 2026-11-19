@@ -1,6 +1,9 @@
 {
   "name": "FastAPI & SQLAlchemy & Postgres",
-  "dockerComposeFile": "./docker-compose.yml",
+  "dockerComposeFile": [
+    "./docker-compose.yml",
+    "./docker-compose.develop.yml"
+  ],
   "service": "app",
   "workspaceFolder": "/workspace",
   "remoteUser": "vscode",
@@ -12,7 +15,7 @@
       "extensions": [
         "ms-python.python",
         "ms-python.vscode-pylance",
-        "charliermarsh.ruff",
+        "astral-sh.ruff",
         "42Crunch.vscode-openapi",
         "ms-ossdata.vscode-pgsql",
         "Gruntfuggly.todo-tree",
@@ -20,7 +23,7 @@
       ],
       "settings": {
         "[python]": {
-          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.defaultFormatter": "astral-sh.ruff",
           "editor.formatOnSave": true,
           "editor.codeActionsOnSave": {
             "source.organizeImports": "explicit",

@@ -7,22 +7,22 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.18.4",
     "asyncpg>=0.31.0",
-    "celery>=5.5.3",
+    "celery>=5.7.0",
     "email-validator>=2.3.0",
     "fastapi>=0.136.1",
-    "flower>=2.0.1",
+    "flower>=2.2.0",
     "httpx>=0.28.1",
     "loguru>=0.7.3",
     "pillow>=13.0.0",
     "pydantic>=2.13.3",
     "pydantic-settings>=2.14.0",
+    "pyjwt>=2.15.1",
+    "pwdlib[bcrypt]>=0.3.1",
     "python-multipart>=0.0.33",
     "redis>=8.1.0",
-    "tzdata>=2026.6",
     "sqlalchemy[asyncio]>=2.0.49",
+    "tzdata>=2026.6",
     "uvicorn>=0.46.0",
-    "pyjwt>=2.15.1",
-    "pwdlib[bcrypt]>=0.3.1"
 ]
 
 [dependency-groups]
