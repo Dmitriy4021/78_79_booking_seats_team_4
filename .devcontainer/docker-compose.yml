@@ -1,5 +1,8 @@
 name: Base_FastAPI_SQLAlchemy_PostgreSQL
 
+volumes:
+  pgdata:
+
 services:
   app:
     build: .
@@ -7,7 +10,7 @@ services:
       - ..:/workspace:cached
     command: sleep infinity
     depends_on:
-      redis:
+      db:
         condition: service_healthy
 
   db:
@@ -32,30 +35,3 @@ services:
       timeout: 10s
       retries: 5
     restart: unless-stopped
-
-  redis:
-    image: redis:8-alpine
-    env_file:
-      - ../infra/.env
-    command:
-      - sh
-      - -c
-      - exec redis-server --requirepass "$$REDIS_PASSWORD"
-    healthcheck:
-      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-      start_period: 10s
-    restart: unless-stopped
-
-  rabbitmq:
-    image: rabbitmq:4.2-management-alpine
-    env_file:
-      - ../infra/.env
-    ports:
-      - "15672:15672"
-    restart: unless-stopped
-
-volumes:
-  pgdata:
