@@ -1,5 +1,8 @@
 from pathlib import Path
+from secrets import choice
+from string import ascii_letters, digits
 from typing import Literal
+from urllib.parse import quote
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -7,6 +10,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from core.constants import ENCODING, REDIS_CACHE_DB
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+ASCII_CHARS = ascii_letters + digits
 
 
 class Settings(BaseSettings):
@@ -19,6 +24,11 @@ class Settings(BaseSettings):
         'Backend API for browsing cafes; viewing food menus, current promotions; booking tables and more.'
     )
     api_v1_prefix: str = '/api/v1'
+
+    # Security settings
+    secret_key: str = ''.join([choice(ASCII_CHARS) for _ in range(16)])
+    algorithm: str = 'HS256'
+    access_token_expire_seconds: int = 3600
 
     # CORS settings
     cors_origins: list[str] = ['*']
@@ -37,6 +47,12 @@ class Settings(BaseSettings):
     redis_password: str | None = None
     redis_max_connections: int = 10
 
+    # RabbitMQ (Celery broker) connection settings
+    rabbitmq_user: str = 'guest'
+    rabbitmq_password: str = 'guest'
+    rabbitmq_host: str = 'localhost'
+    rabbitmq_port: int = 5672
+    rabbitmq_vhost: str = '/'
     # Media settings
     media_max_bytes: int = Field(default=5 * 1024 * 1024, gt=0)
     """The biggest allowed uploaded file, in bytes (the spec: 5 MB)."""
@@ -61,6 +77,14 @@ class Settings(BaseSettings):
         return (
             f'postgresql+asyncpg://{self.postgres_user}:{self.postgres_password}@'
             f'{self.postgres_server}:{self.postgres_port}/{self.postgres_db}'
+        )
+
+    @property
+    def broker_url(self) -> str:
+        """RabbitMQ connection string (Celery broker)."""
+        return (
+            f'amqp://{quote(self.rabbitmq_user, safe="")}:{quote(self.rabbitmq_password, safe="")}@'
+            f'{self.rabbitmq_host}:{self.rabbitmq_port}/{quote(self.rabbitmq_vhost, safe="")}'
         )
 
     @property

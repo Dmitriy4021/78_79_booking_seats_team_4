@@ -1,3 +1,4 @@
+
 name: Project
 
 services:
@@ -9,6 +10,10 @@ services:
       - "8000:8000"
     depends_on:
       redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
 
   db:
@@ -50,5 +55,78 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  rabbitmq:
+    image: rabbitmq:4.2-management-alpine
+    env_file:
+      - ./.env
+    volumes:
+      - "rabbitmqdata:/var/lib/rabbitmq"
+    ports:
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  celery_worker:
+    build: ../
+    env_file:
+      - ./.env
+    entrypoint:
+      - celery
+      - -A
+      - tasks.celery_app:celery_app
+      - worker
+      - -Q
+      - high_priority,default
+      - --pool=threads
+      - --concurrency=4
+      - -l
+      - INFO
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  celery_beat:
+    build: ../
+    env_file:
+      - ./.env
+    entrypoint:
+      - celery
+      - -A
+      - tasks.celery_app:celery_app
+      - beat
+      - -l
+      - INFO
+      - --schedule=/tmp/celerybeat-schedule
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  flower:
+    build: ../
+    env_file:
+      - ./.env
+    entrypoint:
+      - celery
+      - -A
+      - tasks.celery_app:celery_app
+      - flower
+      - --port=5555
+    ports:
+      - "127.0.0.1:5555:5555"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  rabbitmqdata:

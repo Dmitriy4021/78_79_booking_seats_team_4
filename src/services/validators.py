@@ -6,7 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.base_model import Base
 from crud.base import CRUDBase
-from exceptions.base import AppError, BadRequestError, NotFoundError
+from exceptions.base import AppError, BadRequestError, ForbiddenError, NotFoundError
+from models.user import User
+from schemas.base import BaseSchema
 
 DUPLICATE_FIELD_ERROR = '{field_name} with value "{value}" already exists.'
 OBJECT_NOT_FOUND_ERROR = 'Object {model_name} with ID:{obj_id} not found in DB.'
@@ -66,3 +68,28 @@ async def get_object_or_error[ModelType](
         )
 
     return obj
+
+
+def check_user_rights(
+    current_user: User, db_obj: Base, rules: dict[str, Any], schema: BaseSchema | None = None
+) -> None:
+    """Check User rights to perform action to object."""
+    checking_attr = rules['service_attributes'].get('checking_field')
+    has_access = getattr(db_obj, checking_attr) in rules[current_user.role].get('has_access')
+
+    if not has_access:
+        raise ForbiddenError
+
+    if schema is not None:
+        data = schema.model_dump(exclude_none=True)
+        check_forbidden_fields(rules[current_user.role].get('forbidden_fields'), data)
+
+
+def check_forbidden_fields(forbidden_fields: tuple | None, data: dict[str, Any]) -> None:
+    """Check forbidden field in data exists."""
+    if not forbidden_fields:
+        return
+
+    for field in forbidden_fields:
+        if field in data.keys():
+            raise ForbiddenError
