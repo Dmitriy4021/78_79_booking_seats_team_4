@@ -1,6 +1,9 @@
 name: draft
 
 on:
+  push:
+    branches:
+      - develop
   workflow_dispatch:
 
 jobs:
@@ -67,39 +70,40 @@ jobs:
           tags: ${{ secrets.DOCKER_USERNAME }}/cafeseatbookingapi:latest
 
 
-  # deploy:
-  #   runs-on: ubuntu-latest
-  #   needs:
-  #     # Дождёмся билда всех образов Taski
-  #     - build_and_push_to_docker_hub
-   #   steps:
-  #     - name: Checkout repo
-  #       uses: actions/checkout@v4
-  #     # Копируем docker-compose.production.yml на продакшен-сервер
-  #     - name: Copy docker-compose.yml via ssh
-  #       uses: appleboy/scp-action@master
-  #     # Передаём параметры для action appleboy/scp-action:
-  #       with:
-  #         host: ${{ secrets.HOST }}
-  #         username: ${{ secrets.USER }}
-  #         key: ${{ secrets.SSH_KEY }}
-  #         source: "docker-compose.production.yml"
-  #         target: "cafeseatbookingapi"
-  #     - name: Executing remote ssh commands to deploy
-  #       uses: appleboy/ssh-action@master
-  #       with:
-  #         host: ${{ secrets.HOST }}
-  #         username: ${{ secrets.USER }}
-  #         key: ${{ secrets.SSH_KEY }}
-  #         # Параметр script передаёт в action appleboy/ssh-action команды,
-  #         # которые нужно выполнить на сервере,
-  #         # с которым установлено соединение
-  #         script: |
-  #           cd cafeseatbookingapi
-  #           # Выполняет pull образов с Docker Hub
-  #           sudo docker compose -f docker-compose.production.yml pull
-  #           # Перезапускает все контейнеры в Docker Compose
-  #           sudo docker compose -f docker-compose.production.yml down
-  #           sudo docker compose -f docker-compose.production.yml up -d
-  #           # Выполняет миграции и сбор статики
-  #           sudo docker compose -f docker-compose.production.yml exec app alembic upgrade head
+  deploy:
+    name: Deploy to server
+    runs-on: ubuntu-latest
+    needs:
+      # Дождёмся успешной сборки и публикации Docker-образа
+      - build_and_push_to_docker_hub
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      # Копируем docker-compose.production.yml на продакшен-сервер
+      - name: Copy docker-compose.yml via ssh
+        uses: appleboy/scp-action@master
+      # Передаём параметры для action appleboy/scp-action:
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          source: "infra/docker-compose.production.yml"
+          target: "/home/ubuntu/cafe-seat-booking"
+          strip_components: 1
+      - name: Executing remote ssh commands to deploy
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          # Параметр script передаёт в action appleboy/ssh-action команды,
+          # которые нужно выполнить на сервере,
+          # с которым установлено соединение
+          script: |
+            set -e
+            cd /home/ubuntu/cafe-seat-booking
+            # Выполняет pull образов с Docker Hub
+            sudo docker compose -f docker-compose.production.yml pull
+            # Перезапускает все контейнеры в Docker Compose
+            sudo docker compose -f docker-compose.production.yml down
+            sudo docker compose -f docker-compose.production.yml up -d
