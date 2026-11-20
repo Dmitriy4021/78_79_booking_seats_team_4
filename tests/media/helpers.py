@@ -1,9 +1,12 @@
 """Helpers for building test images."""
 
 import io
+from pathlib import Path
 from typing import Any
 
 from PIL import Image
+
+from services.media.storage import MediaStorage
 
 JPEG_MAGIC = b'\xff\xd8\xff'
 
@@ -32,3 +35,8 @@ def describe(data: bytes) -> tuple[str | None, str, tuple[int, int]]:
     """Return ``(format, mode, size)`` of encoded image bytes."""
     with Image.open(io.BytesIO(data)) as image:
         return image.format, image.mode, image.size
+
+
+def stored_files(storage: MediaStorage) -> list[Path]:
+    """Return everything in the storage directory."""
+    return sorted(storage.directory.glob(pattern='*')) if storage.directory.is_dir() else []

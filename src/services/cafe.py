@@ -10,7 +10,7 @@ from models.cafe import Cafe
 from models.user import User
 from schemas.cafe import CafeCreate, CafeUpdate
 from services.filters import get_active_filter
-from services.media import MediaService
+from services.media.service import MediaService
 from services.permissions import check_cafe_manager
 from services.validators import validate_cafe_managers
 

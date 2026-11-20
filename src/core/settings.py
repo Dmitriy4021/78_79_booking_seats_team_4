@@ -58,6 +58,8 @@ class Settings(BaseSettings):
     """The biggest allowed uploaded file, in bytes (the spec: 5 MB)."""
     media_max_pixels: int = Field(default=25_000_000, gt=0)
     """The biggest allowed ``width * height`` of an uploaded image."""
+    media_dir: Path = BASE_DIR / '.media_data'
+    """The directory where uploaded images are stored (Images are named by id: ``<id>.jpg``)."""
 
     # Logging settings
     log_level: Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'] = 'INFO'

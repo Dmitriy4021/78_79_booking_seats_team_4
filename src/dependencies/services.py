@@ -7,7 +7,7 @@ from fastapi import Depends
 from dependencies.db import SessionDep
 from services.booking.service import BookingService
 from services.cafe import CafeService
-from services.media import MediaService
+from services.media.service import MediaService
 from services.table import TableService
 from services.time_slot import TimeSlotService
 from services.user import UserService
