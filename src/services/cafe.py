@@ -1,0 +1,152 @@
+from loguru import logger
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from core.enums import UserRole
+from crud.cafe import cafe_crud
+from crud.user import user_crud
+from exceptions import NotFoundError
+from models.cafe import Cafe
+from models.user import User
+from schemas.cafe import CafeCreate, CafeUpdate
+from services.filters import get_active_filter
+from services.permissions import check_cafe_manager
+from services.validators import validate_cafe_managers
+
+CAFE_CREATED_LOG_MESSAGE = 'Cafe created: id={}'
+CAFE_CREATE_FAILED_LOG_MESSAGE = 'Database error while creating a cafe.'
+CAFE_UPDATED_LOG_MESSAGE = 'Cafe updated: id={}'
+CAFE_UPDATE_FAILED_LOG_MESSAGE = 'Database error while updating a cafe.'
+
+
+class CafeService:
+    """Business logic for cafes."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+        self._crud = cafe_crud
+        self._user_crud = user_crud
+
+    async def get_all_cafes(
+        self,
+        current_user: User,
+        show_active: bool | None = None,
+    ) -> list[Cafe]:
+        """Get all cafes."""
+        is_active = get_active_filter(
+            role=current_user.role,
+            show_active=show_active,
+        )
+
+        if current_user.role == UserRole.MANAGER:
+            return await self._crud.get_by_manager(
+                manager_id=current_user.id,
+                session=self._session,
+                is_active=is_active,
+            )
+
+        return await self._crud.get_multi(
+            self._session,
+            is_active=is_active,
+        )
+
+    async def create_cafe(
+        self,
+        cafe_in: CafeCreate,
+    ) -> Cafe:
+        """Create a cafe."""
+        try:
+            managers = await self._user_crud.get_by_ids(
+                cafe_in.managers_id,
+                self._session,
+            )
+            validate_cafe_managers(
+                managers,
+                cafe_in.managers_id,
+            )
+            cafe = await self._crud.create_with_managers(
+                cafe_in,
+                self._session,
+                managers,
+            )
+            await self._session.commit()
+        except SQLAlchemyError:
+            await self._session.rollback()
+            logger.exception(CAFE_CREATE_FAILED_LOG_MESSAGE)
+            raise
+        except Exception:
+            await self._session.rollback()
+            raise
+
+        logger.info(CAFE_CREATED_LOG_MESSAGE, cafe.id)
+
+        return cafe
+
+    async def get_cafe_by_id(
+        self,
+        cafe_id: int,
+        current_user: User,
+    ) -> Cafe:
+        """Get a cafe by ID."""
+        is_active = True if current_user.role == UserRole.USER else None
+        cafe = await self._crud.get_with_managers(
+            cafe_id=cafe_id,
+            session=self._session,
+            is_active=is_active,
+        )
+
+        if cafe is None:
+            raise NotFoundError(f'Cafe with ID {cafe_id} not found.')
+
+        await check_cafe_manager(cafe_id, current_user, self._session)
+
+        return cafe
+
+    async def update_cafe(
+        self,
+        cafe_id: int,
+        cafe_in: CafeUpdate,
+        current_user: User,
+    ) -> Cafe:
+        """Update a cafe."""
+        cafe = await self._crud.get_with_managers(
+            cafe_id=cafe_id,
+            session=self._session,
+            is_active=None,
+        )
+
+        if cafe is None:
+            raise NotFoundError(f'Cafe with ID {cafe_id} not found.')
+
+        await check_cafe_manager(cafe_id, current_user, self._session)
+
+        try:
+            managers = None
+            if 'managers_id' in cafe_in.model_fields_set:
+                manager_ids = cafe_in.managers_id or []
+                managers = await self._user_crud.get_by_ids(
+                    manager_ids,
+                    self._session,
+                )
+                validate_cafe_managers(
+                    managers,
+                    manager_ids,
+                )
+            await self._crud.update_with_managers(
+                cafe,
+                cafe_in,
+                self._session,
+                managers,
+            )
+            await self._session.commit()
+        except SQLAlchemyError:
+            await self._session.rollback()
+            logger.exception(CAFE_UPDATE_FAILED_LOG_MESSAGE)
+            raise
+        except Exception:
+            await self._session.rollback()
+            raise
+
+        logger.info(CAFE_UPDATED_LOG_MESSAGE, cafe.id)
+
+        return cafe

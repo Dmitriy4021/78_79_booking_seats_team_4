@@ -10,11 +10,7 @@ from pydantic import (
 
 from schemas.base import BaseSchema
 from schemas.cafe import CafeShortInfo
-from schemas.validators import validate_not_none
-
-ZERO_DURATION_TIME_SLOT_ERROR = (
-    'Time slot start and end times must differ. Received start_time={start_time}, end_time={end_time}.'
-)
+from schemas.validators import validate_not_none, validate_time_slot_interval
 
 
 class TimeSlotBase(BaseSchema):
@@ -33,14 +29,8 @@ class TimeSlotCreate(TimeSlotBase):
 
     @model_validator(mode='after')
     def validate_time_bounds(self) -> Self:
-        """Validate that start and end times differ."""
-        if self.start_time == self.end_time:
-            raise ValueError(
-                ZERO_DURATION_TIME_SLOT_ERROR.format(
-                    start_time=self.start_time,
-                    end_time=self.end_time,
-                )
-            )
+        """Validate time slot duration."""
+        validate_time_slot_interval(self.start_time, self.end_time)
         return self
 
 

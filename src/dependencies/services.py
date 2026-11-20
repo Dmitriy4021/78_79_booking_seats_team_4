@@ -6,7 +6,10 @@ from fastapi import Depends
 
 from dependencies.db import SessionDep
 from services.booking.service import BookingService
+from services.cafe import CafeService
 from services.media import MediaService
+from services.table import TableService
+from services.time_slot import TimeSlotService
 from services.user import UserService
 
 
@@ -43,3 +46,27 @@ def get_booking_service(session: SessionDep) -> BookingService:
 
 
 BookingServiceDep = Annotated[BookingService, Depends(get_booking_service)]
+
+
+def get_cafe_service(session: SessionDep) -> CafeService:
+    """Provide the cafe service using the current request's session."""
+    return CafeService(session)
+
+
+CafeServiceDep = Annotated[CafeService, Depends(get_cafe_service)]
+
+
+def get_table_service(session: SessionDep) -> TableService:
+    """Provide the table service using the current request's session."""
+    return TableService(session)
+
+
+TableServiceDep = Annotated[TableService, Depends(get_table_service)]
+
+
+def get_time_slot_service(session: SessionDep) -> TimeSlotService:
+    """Provide the time slot service using the current request's session."""
+    return TimeSlotService(session)
+
+
+TimeSlotServiceDep = Annotated[TimeSlotService, Depends(get_time_slot_service)]

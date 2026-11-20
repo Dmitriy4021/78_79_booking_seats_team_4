@@ -17,6 +17,7 @@ from core.constants import (
     CAFE_PHONE_MIN_LENGTH,
 )
 from schemas.base import BaseSchema
+from schemas.user import UserShortInfo
 from schemas.validators import validate_not_none
 
 
@@ -43,8 +44,16 @@ class CafeUpdate(CafeBase):
     """Schema for partially updating a cafe."""
 
     is_active: bool | None = None
+    managers_id: list[int] | None = None
 
-    @field_validator('name', 'address', 'phone', 'is_active', mode='before')
+    @field_validator(
+        'name',
+        'address',
+        'phone',
+        'is_active',
+        'managers_id',
+        mode='before',
+    )
     @classmethod
     def reject_null_fields(
         cls,
@@ -69,7 +78,7 @@ class CafeShortInfo(CafeBase):
 class CafeInfo(CafeShortInfo):
     """Schema with full cafe information."""
 
-    # managers: list['UserShortInfo'] # каждый менеджер
+    managers: list['UserShortInfo']
     is_active: bool
     created_at: datetime
     updated_at: datetime
