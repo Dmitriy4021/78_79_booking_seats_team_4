@@ -47,7 +47,11 @@ class CafeUpdate(CafeBase):
     managers_id: list[int] | None = None
 
     @field_validator(
-        'name', 'address', 'phone', 'is_active', 'managers_id',
+        'name',
+        'address',
+        'phone',
+        'is_active',
+        'managers_id',
         mode='before',
     )
     @classmethod

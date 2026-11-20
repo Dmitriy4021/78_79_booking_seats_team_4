@@ -58,11 +58,7 @@ class CRUDCafe(CRUDBase[Cafe]):
         is_active: bool | None = True,
     ) -> Cafe | None:
         """Get a cafe with its managers."""
-        query = (
-            select(Cafe)
-            .options(selectinload(Cafe.managers))
-            .where(Cafe.id == cafe_id)
-        )
+        query = select(Cafe).options(selectinload(Cafe.managers)).where(Cafe.id == cafe_id)
         if is_active is not None:
             query = query.where(Cafe.is_active == is_active)
         return (await session.execute(query)).scalars().first()

@@ -24,9 +24,7 @@ def validate_not_none(value: object, info: ValidationInfo) -> object:
     return value
 
 
-TIME_SLOT_DURATION_ERROR = (
-    'Time slot must be exactly one hour and cannot cross midnight.'
-)
+TIME_SLOT_DURATION_ERROR = 'Time slot must be exactly one hour and cannot cross midnight.'
 
 
 def validate_time_slot_interval(start_time: time, end_time: time) -> None:

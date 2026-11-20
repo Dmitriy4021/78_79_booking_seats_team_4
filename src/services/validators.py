@@ -108,12 +108,8 @@ def validate_cafe_managers(
 ) -> None:
     """Validate users assigned as cafe managers."""
     if len(managers) != len(set(manager_ids)):
-        raise UnprocessableError(
-            'One or more managers do not exist.'
-        )
+        raise UnprocessableError('One or more managers do not exist.')
 
     for manager in managers:
         if manager.role != UserRole.MANAGER or not manager.is_active:
-            raise UnprocessableError(
-                'All cafe managers must have MANAGER role and be active.'
-            )
+            raise UnprocessableError('All cafe managers must have MANAGER role and be active.')

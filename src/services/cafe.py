@@ -88,9 +88,7 @@ class CafeService:
         current_user: User,
     ) -> Cafe:
         """Get a cafe by ID."""
-        is_active = (
-            True if current_user.role == UserRole.USER else None
-        )
+        is_active = True if current_user.role == UserRole.USER else None
         cafe = await self._crud.get_with_managers(
             cafe_id=cafe_id,
             session=self._session,

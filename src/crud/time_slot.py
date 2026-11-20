@@ -18,11 +18,7 @@ class CRUDTimeSlot(CRUDBase[TimeSlot]):
         is_active: bool | None = None,
     ) -> list[TimeSlot]:
         """Get all time slots of a cafe."""
-        query = (
-            select(TimeSlot)
-            .options(selectinload(TimeSlot.cafe))
-            .where(TimeSlot.cafe_id == cafe_id)
-        )
+        query = select(TimeSlot).options(selectinload(TimeSlot.cafe)).where(TimeSlot.cafe_id == cafe_id)
 
         if is_active is not None:
             query = query.where(TimeSlot.is_active == is_active)
