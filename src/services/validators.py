@@ -88,7 +88,7 @@ def check_user_rights(
         raise ForbiddenError
 
     if schema is not None:
-        data = schema.model_dump(exclude_none=True)
+        data = schema.model_dump(exclude_none=True, exclude_unset=True)
         check_forbidden_fields(rules[current_user.role].get('forbidden_fields'), data)
 
 

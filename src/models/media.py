@@ -26,6 +26,3 @@ class Media(Base):
         ),
     )
     size: Mapped[int] = mapped_column()
-
-    def __repr__(self) -> str:
-        return f'{super().__repr__()} uploaded_by={self.uploaded_by}, size={self.size}'

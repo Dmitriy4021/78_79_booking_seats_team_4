@@ -16,6 +16,7 @@ from middlewares import RequestLoggingMiddleware
 LIFESPAN_APP_STARTING_LOG_MESSAGE = 'Starting {} ({})'
 LIFESPAN_APP_SHUTTING_DOWN_LOG_MESSAGE = 'Shutting down'
 LIFESPAN_APP_STOPPED_LOG_MESSAGE = 'Application stopped'
+APP_LIFESPAN_ERROR_LOG_MESSAGE = 'An error occurred while the application was running'
 
 
 @asynccontextmanager
@@ -26,11 +27,19 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
     * after it - on shutdown.
     """
     logger.info(LIFESPAN_APP_STARTING_LOG_MESSAGE, settings.title, settings.version)
-    app.state.redis = create_redis()
-    yield
-    logger.info(LIFESPAN_APP_SHUTTING_DOWN_LOG_MESSAGE)
-    await app.state.redis.aclose()
-    await async_engine.dispose()
+    try:
+        app.state.redis = create_redis()
+        yield
+    except Exception:
+        logger.exception(APP_LIFESPAN_ERROR_LOG_MESSAGE)
+        raise
+    finally:
+        logger.info(LIFESPAN_APP_SHUTTING_DOWN_LOG_MESSAGE)
+        try:
+            await app.state.redis.aclose()
+        finally:
+            await async_engine.dispose()
+
     logger.info(LIFESPAN_APP_STOPPED_LOG_MESSAGE)
 
 

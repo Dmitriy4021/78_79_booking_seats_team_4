@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from typing import Any
+from uuid import UUID
 
 from loguru import logger
 from pydantic import BaseModel
@@ -37,38 +38,14 @@ def sanitize_for_logs(values: dict[str, Any]) -> dict[str, Any]:
 class CRUDBase[ModelT: Base]:
     """Universal base CRUD class for performing common operations."""
 
-    def __init__(
-        self,
-        model: type[ModelT],
-    ) -> None:
+    def __init__(self, model: type[ModelT]) -> None:
         self.model = model
 
     async def get(
-        self,
-        attr_value: Any,
-        session: AsyncSession,
-        attr_name: str = 'id',
-        is_active: bool | None = None,
+        self, obj_id: int | UUID, session: AsyncSession, is_active: bool | None = None
     ) -> ModelT | None:
-        """Retrieve the first model instance matching the specified attribute value.
-
-        Build and execute a SELECT query filtering model instances by the
-        specified attribute. Optionally, apply an additional filter based
-        on the record's active status.
-
-        Parameters
-        ----------
-        attr_value : Any
-            Value used to search for a model instance.
-        session : AsyncSession
-            Asynchronous SQLAlchemy session used to execute the query.
-        attr_name : str
-            Name of the model attribute used for filtering. Defaults to 'id'.
-        is_active : bool | None
-            Record activity status. If None, no activity filtering is applied.
-        """
-        attr = getattr(self.model, attr_name)
-        query = select(self.model).where(attr == attr_value)
+        """Retrieve a model instance by ID."""
+        query = select(self.model).where(self.model.id == obj_id)
 
         if is_active is not None:
             query = query.where(self.model.is_active == is_active)

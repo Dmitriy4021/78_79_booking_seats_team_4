@@ -6,10 +6,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.enums import UserRole
 from core.security import create_access_token, get_password_hash, verify_password
 from crud.user import user_crud
-from exceptions import NotFoundError, UnprocessableError
+from exceptions import UnprocessableError
 from models.user import User
 from schemas.base import BaseSchema
-from schemas.user import EmailField, PhoneNumber, TokenData, Username
+from schemas.user import AuthData, EmailField, PhoneNumber, TokenData, Username
 from services.validators import (
     check_duplicate,
     check_forbidden_fields,
@@ -129,7 +129,8 @@ class UserService:
         if db_obj is None:
             db_obj = current_user
             check_forbidden_fields(
-                USER_RULES[current_user.role]['forbidden_fields'], obj_in.model_dump(exclude_none=True)
+                USER_RULES[current_user.role]['forbidden_fields'],
+                obj_in.model_dump(exclude_none=True, exclude_unset=True),
             )
         else:
             check_user_rights(current_user=current_user, db_obj=db_obj, rules=USER_RULES, schema=obj_in)
@@ -146,7 +147,8 @@ class UserService:
             )
 
         updated_obj = UserDB(
-            **obj_in.model_dump(exclude={'password'}, exclude_none=True), updated_at=utcnow()
+            **obj_in.model_dump(exclude={'password'}, exclude_none=True, exclude_unset=True),
+            updated_at=utcnow(),
         )
 
         if obj_in.password is not None:
@@ -177,25 +179,14 @@ class UserService:
         logger.info(USER_PERFORM_GET_LIST_MESSAGE.format(username=current_user.username))
         return await user_crud.get_multi(session=self._session, is_active=None)
 
-    async def get_by_phone_or_email(self, login: str, is_active: bool | None = None) -> User | None:
-        """Check login string and getting User with different logics."""
-        user = await self._crud.get(
-            attr_name='email' if '@' in login else 'phone',
-            attr_value=login,
-            session=self._session,
-            is_active=is_active,
-        )
-        if user is None:
-            raise NotFoundError
-        return user
-
-    async def authenticate(self, schema: BaseSchema) -> TokenData:
+    async def authenticate(self, schema: AuthData) -> TokenData:
         """Authenticate user by it login."""
         schema_data = schema.model_dump()
 
-        try:
-            user = await self.get_by_phone_or_email(schema_data.get('login'), is_active=True)
-        except NotFoundError:
+        user = await self._crud.get_by_email_or_phone(
+            login=schema.login, session=self._session, is_active=True
+        )
+        if user is None:
             raise UnprocessableError
 
         if verify_password(schema_data['password'], user.password_hash):

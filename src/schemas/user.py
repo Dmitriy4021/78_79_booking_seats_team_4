@@ -54,9 +54,9 @@ class UserUpdate(UserBaseSchema):
     """Pydantic schema made to update User info."""
 
     role: UserRole | None = None
-    is_active: bool | None = None
+    is_active: bool = True
 
-    @field_validator('username', 'password', 'is_active', 'role', mode='before')
+    @field_validator('username', 'password', 'role', mode='before')
     @classmethod
     def reject_null_field(cls, user_field_info: object, validation_info: ValidationInfo) -> object:
         """Exclude null value is passed in required fields."""

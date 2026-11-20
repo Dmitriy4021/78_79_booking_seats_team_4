@@ -37,15 +37,11 @@ class TimeSlotCreate(TimeSlotBase):
 class TimeSlotUpdate(TimeSlotBase):
     """Schema for partially updating a time slot."""
 
-    is_active: bool | None = None
+    is_active: bool = True
 
-    @field_validator('start_time', 'end_time', 'is_active', mode='before')
+    @field_validator('start_time', 'end_time', mode='before')
     @classmethod
-    def reject_null_fields(
-        cls,
-        time_slot_field_value: object,
-        validation_info: ValidationInfo,
-    ) -> object:
+    def reject_null_fields(cls, time_slot_field_value: object, validation_info: ValidationInfo) -> object:
         """Reject null values for explicitly provided fields."""
         return validate_not_none(time_slot_field_value, validation_info)
 

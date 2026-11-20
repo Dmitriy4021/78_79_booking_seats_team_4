@@ -32,7 +32,7 @@ async def get_current_user(
     if not user_id:
         raise UnauthorizedError
 
-    user = await user_crud.get(attr_name='id', attr_value=user_id, session=session, is_active=True)
+    user = await user_crud.get(obj_id=user_id, session=session, is_active=True)
     if not user:
         raise UnauthorizedError
 

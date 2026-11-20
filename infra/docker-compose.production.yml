@@ -8,7 +8,7 @@ x-logging: &default-logging
     max-file: "${DOCKER_LOG_MAX_FILE:-3}"
 
 x-app: &app
-  image: dmitriy4021/cafeseatbookingapi:latest
+  image: ${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME is required}/cafeseatbookingapi:latest
   env_file:
     - ./.env
   logging: *default-logging

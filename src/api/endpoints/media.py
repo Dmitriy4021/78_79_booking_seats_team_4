@@ -6,10 +6,10 @@ from typing import Annotated
 from fastapi import APIRouter, File, UploadFile, status
 from fastapi.responses import FileResponse
 
+from api.responses import error_responses
 from core.settings import settings
 from dependencies.services import MediaServiceDep
 from dependencies.user import CurrentStaffUser
-from schemas.error import CustomError
 from schemas.media import MediaInfo
 
 MEDIA_CACHE_CONTROL = 'public, max-age=31536000, immutable'
@@ -27,26 +27,14 @@ router = APIRouter()
         'The image is converted to JPEG.\n\n'
         '**Permissions:** only administrators and managers.'
     ),
-    responses={
-        status.HTTP_400_BAD_REQUEST: {
-            'model': CustomError,
-            'description': (
-                '400: Bad Request - The file is empty, too large, not an image, or not JPEG or PNG'
-            ),
-        },
-        status.HTTP_401_UNAUTHORIZED: {
-            'model': CustomError,
-            'description': '401: Unauthorized',
-        },
-        status.HTTP_403_FORBIDDEN: {
-            'model': CustomError,
-            'description': '403: Forbidden - Only administrators and managers can upload images',
-        },
-        status.HTTP_422_UNPROCESSABLE_CONTENT: {
-            'model': CustomError,
-            'description': '422: Unprocessable content - The image could not be saved',
-        },
-    },
+    responses=error_responses({
+        status.HTTP_400_BAD_REQUEST: (
+            '400: Bad Request - The file is empty, too large, not an image, or not JPEG or PNG'
+        ),
+        status.HTTP_401_UNAUTHORIZED: '401: Unauthorized',
+        status.HTTP_403_FORBIDDEN: '403: Forbidden - Only administrators and managers can upload images',
+        status.HTTP_422_UNPROCESSABLE_CONTENT: '422: Unprocessable content - The image could not be saved',
+    }),
 )
 async def upload_media(
     file: Annotated[UploadFile, File(description='Image file: JPG or PNG, up to 5 MB')],
@@ -69,10 +57,10 @@ async def upload_media(
             'description': 'The image in JPEG format',
             'content': {'image/jpeg': {'schema': {'type': 'string', 'format': 'binary'}}},
         },
-        status.HTTP_404_NOT_FOUND: {
-            'model': CustomError,
-            'description': '404: Image not found',
-        },
+        **error_responses({
+            status.HTTP_404_NOT_FOUND: '404: Image not found',
+            status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid media ID.',
+        }),
     },
 )
 async def get_media(media_id: uuid.UUID, service: MediaServiceDep) -> FileResponse:

@@ -19,6 +19,3 @@ class Table(Base):
     seat_number: Mapped[int] = mapped_column(Integer, nullable=False)
 
     cafe: Mapped['Cafe'] = relationship()
-
-    def __repr__(self) -> str:
-        return f'{super().__repr__()} cafe_id={self.cafe_id}, seat_number={self.seat_number}'

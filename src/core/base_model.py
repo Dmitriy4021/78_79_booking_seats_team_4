@@ -36,6 +36,3 @@ class Base(DeclarativeBase):
         onupdate=utcnow,
         server_onupdate=func.now(),
     )
-
-    def __repr__(self) -> str:
-        return f'{type(self).__name__} id={self.id} is_active={self.is_active}'

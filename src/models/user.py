@@ -52,6 +52,3 @@ class User(Base):
         secondary='cafe_managers',
         back_populates='managers',
     )
-
-    def __repr__(self) -> str:
-        return f'{super().__repr__()} with username: {self.username}'

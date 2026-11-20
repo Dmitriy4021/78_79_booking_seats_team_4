@@ -49,24 +49,19 @@ class CafeCreate(CafeBase):
 class CafeUpdate(CafeBase):
     """Schema for partially updating a cafe."""
 
-    is_active: bool | None = None
+    is_active: bool = True
     managers_id: list[int] | None = None
 
     @field_validator(
         'name',
         'address',
         'phone',
-        'is_active',
         'managers_id',
         'photo_id',
         mode='before',
     )
     @classmethod
-    def reject_null_fields(
-        cls,
-        cafe_field_value: object,
-        validation_info: ValidationInfo,
-    ) -> object:
+    def reject_null_fields(cls, cafe_field_value: object, validation_info: ValidationInfo) -> object:
         """Reject null values for required cafe fields."""
         return validate_not_none(cafe_field_value, validation_info)
 

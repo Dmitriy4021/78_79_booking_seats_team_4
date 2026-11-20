@@ -42,6 +42,3 @@ class Cafe(Base):
         secondary=cafe_managers,
         back_populates='managed_cafes',
     )
-
-    def __repr__(self) -> str:
-        return f'{super().__repr__()} name={self.name}, address={self.address}'

@@ -49,16 +49,6 @@ class Booking(Base):
     user: Mapped['User'] = relationship()
     cafe: Mapped['Cafe'] = relationship()
 
-    def __repr__(self) -> str:
-        return (
-            f'{super().__repr__()} '
-            f'user_id={self.user_id}, '
-            f'cafe_id={self.cafe_id}, '
-            f'guest_number={self.guest_number}, '
-            f'booking_date={self.booking_date}, '
-            f'status={self.status}'
-        )
-
 
 class BookingTableSlot(Base):
     """A table and time slot pair for a booking."""
@@ -91,11 +81,3 @@ class BookingTableSlot(Base):
     )
     table: Mapped['Table'] = relationship()
     slot: Mapped['TimeSlot'] = relationship()
-
-    def __repr__(self) -> str:
-        return (
-            f'{super().__repr__()} '
-            f'booking_id={self.booking_id}, '
-            f'table_id={self.table_id}, '
-            f'slot_id={self.slot_id}'
-        )
