@@ -1,15 +1,16 @@
 from loguru import logger
-from pydantic import ConfigDict
+from pydantic import ConfigDict, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.enums import UserRole
 from core.security import create_access_token, get_password_hash, verify_password
+from core.settings import settings
 from crud.user import user_crud
 from exceptions import UnprocessableError
 from models.user import User
 from schemas.base import BaseSchema
-from schemas.user import AuthData, EmailField, PhoneNumber, TokenData, Username
+from schemas.user import AuthData, EmailField, PhoneNumber, TokenData, UserCreate, Username
 from services.validators import (
     check_duplicate,
     check_forbidden_fields,
@@ -34,6 +35,20 @@ USER_SUCCESSFUL_UPDATE_MESSAGE = '{username} has been successfully updated'
 USER_PERFORM_UPDATE_MESSAGE = '{username} starts update User with id={user_id}'
 USER_PERFORM_GET_MESSAGE = '{username} gets User with id={user_id}'
 USER_PERFORM_GET_LIST_MESSAGE = '{username} gets User list'
+FIRST_ADMIN_NOT_SET_LOG_MESSAGE = (
+    'FIRST_ADMIN_EMAIL / FIRST_ADMIN_PASSWORD are not set: the first administrator is not created'
+)
+FIRST_ADMIN_INVALID_LOG_MESSAGE = 'FIRST_ADMIN_* settings are not valid user data: {errors}'
+FIRST_ADMIN_EXISTS_LOG_MESSAGE = (
+    'First administrator is not created: user {email} already exists (role {role})'
+)
+FIRST_ADMIN_CREATED_LOG_MESSAGE = 'Created the first administrator {email}'
+
+
+class FirstAdminCreate(UserCreate):
+    """Registration data of the first administrator: a ``UserCreate`` with the ``ADMIN`` role."""
+
+    role: UserRole = UserRole.ADMIN
 
 
 class UserDB(BaseSchema):
@@ -100,6 +115,31 @@ class UserService:
             await self._session.rollback()
             logger.exception(INTERNAL_DATABASE_ERROR_MESSAGE)
             raise
+
+    async def create_first_admin(self) -> User | None:
+        """Create the administrator from the ``FIRST_ADMIN_*`` settings, unless that user already exists."""
+        if not settings.first_admin_email or not settings.first_admin_password:
+            logger.warning(FIRST_ADMIN_NOT_SET_LOG_MESSAGE)
+            return None
+
+        try:
+            admin_in = FirstAdminCreate(
+                username=settings.first_admin_username,
+                email=settings.first_admin_email,
+                password=settings.first_admin_password,
+            )
+        except ValidationError as exc:
+            logger.error(FIRST_ADMIN_INVALID_LOG_MESSAGE, errors=exc)
+            raise
+
+        existing = await self._crud.get(admin_in.email, self._session, attr_name='email')
+        if existing is not None:
+            logger.info(FIRST_ADMIN_EXISTS_LOG_MESSAGE, email=admin_in.email, role=existing.role)
+            return None
+
+        admin = await self.create(admin_in)
+        logger.info(FIRST_ADMIN_CREATED_LOG_MESSAGE, email=admin.email)
+        return admin
 
     async def update(self, obj_in: BaseSchema, current_user: User, db_obj: User | None = None) -> User:
         """Update User, also hash password if it in schema and write it into database.

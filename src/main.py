@@ -9,14 +9,21 @@ from api.routers import v1_api_router
 from core.logging import configure_loguru
 from core.redis import create_redis
 from core.settings import settings
-from dependencies.db import async_engine
+from dependencies.db import async_engine, async_session_maker
 from exceptions import register_exception_handlers
 from middlewares import RequestLoggingMiddleware
+from services.user import UserService
 
 LIFESPAN_APP_STARTING_LOG_MESSAGE = 'Starting {} ({})'
 LIFESPAN_APP_SHUTTING_DOWN_LOG_MESSAGE = 'Shutting down'
 LIFESPAN_APP_STOPPED_LOG_MESSAGE = 'Application stopped'
 APP_LIFESPAN_ERROR_LOG_MESSAGE = 'An error occurred while the application was running'
+
+
+async def create_first_admin() -> None:
+    """Create the first administrator."""
+    async with async_session_maker() as session:
+        await UserService(session).create_first_admin()
 
 
 @asynccontextmanager
@@ -26,8 +33,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
     * code before ``yield`` runs on startup;
     * after it - on shutdown.
     """
+    settings.media_dir.mkdir(parents=True, exist_ok=True)
     logger.info(LIFESPAN_APP_STARTING_LOG_MESSAGE, settings.title, settings.version)
     try:
+        await create_first_admin()
         app.state.redis = create_redis()
         yield
     except Exception:

@@ -67,6 +67,11 @@ class Settings(BaseSettings):
     log_max_bytes: int = Field(default=5 * 1024 * 1024, gt=0)
     log_backup_count: int = Field(default=5, ge=0)
 
+    # First administrator
+    first_admin_username: str = 'admin'
+    first_admin_email: str | None = None
+    first_admin_password: str | None = None
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / '../infra/.env',
         env_file_encoding=ENCODING,
