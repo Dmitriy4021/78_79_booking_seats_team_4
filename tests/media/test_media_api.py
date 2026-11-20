@@ -47,7 +47,7 @@ async def test_upload_then_download(client: httpx.AsyncClient, login_as: LoginAs
 
     assert fetched.status_code == status.HTTP_200_OK
     assert fetched.headers['content-type'] == 'image/jpeg'
-    assert 'max-age' in fetched.headers['cache-control']
+    assert 'immutable' in fetched.headers['cache-control']
     assert fetched.content.startswith(JPEG_MAGIC)
     assert describe(fetched.content) == ('JPEG', 'RGB', (30, 20))
 

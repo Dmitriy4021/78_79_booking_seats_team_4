@@ -12,7 +12,7 @@ from dependencies.user import CurrentStaffUser
 from schemas.error import CustomError
 from schemas.media import MediaInfo
 
-MEDIA_CACHE_CONTROL = 'public, max-age=86400'
+MEDIA_CACHE_CONTROL = 'public, max-age=31536000, immutable'
 
 router = APIRouter()
 

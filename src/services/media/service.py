@@ -66,16 +66,20 @@ class MediaService:
             raise UnprocessableError(SAVE_ERROR_MESSAGE) from exc
 
         media: Media | None = None
+        committed = False
         try:
             media = await self._crud.create(MediaCreate(size=len(jpeg), uploaded_by=user.id), self._session)
             await self._storage.save(media.id, jpeg)
             await self._session.commit()
+            committed = True
         except (SQLAlchemyError, MediaStorageError) as exc:
             await self._session.rollback()
-            if media is not None:
-                await self._storage.discard(media.id)
             logger.exception(FAILED_LOG_MESSAGE, exc=exc)
             raise UnprocessableError(SAVE_ERROR_MESSAGE) from exc
+        finally:
+            if not committed and media is not None:
+                # Delete the file if commit failed
+                await self._storage.discard(media.id)
 
         return media
 
@@ -90,8 +94,8 @@ class MediaService:
 
     async def ensure_exists(self, media_id: uuid.UUID | None) -> None:
         """Check that an image exists."""
-        if (media_id is not None and not await self._crud.exists(media_id, self._session)) or (
-            media_id is not None and not await self._storage.exists(media_id)
-        ):
+        if media_id is None:
+            return
+        if not await self._crud.exists(media_id, self._session) or not await self._storage.exists(media_id):
             logger.warning(MISSING_REFERENCE_LOG_MESSAGE, media_id=media_id)
             raise BadRequestError(MISSING_REFERENCE_ERROR_MESSAGE.format(media_id=media_id))

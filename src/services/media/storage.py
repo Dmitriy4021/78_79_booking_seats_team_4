@@ -9,7 +9,7 @@ from loguru import logger
 
 MEDIA_FILE_SUFFIX = '.jpg'
 
-WRITE_FAILED_LOG_MESSAGE = 'Could not write the file of image {media_id}: {exc}'
+WRITE_FAILED_MESSAGE = 'Could not write the file of image {media_id}: {exc}'
 DISCARD_FAILED_LOG_MESSAGE = 'Could not remove the file of image {media_id}: {exc}'
 FILE_STORED_LOG_MESSAGE = 'Stored the file of image {media_id} ({size} bytes)'
 
@@ -37,8 +37,7 @@ class MediaStorage:
         try:
             await asyncio.to_thread(self._write, self.path_for(media_id), data)
         except OSError as exc:
-            logger.error(WRITE_FAILED_LOG_MESSAGE, media_id=media_id, exc=exc)
-            raise MediaStorageError(str(object=exc)) from exc
+            raise MediaStorageError(WRITE_FAILED_MESSAGE.format(media_id=media_id, exc=exc)) from exc
         logger.info(FILE_STORED_LOG_MESSAGE, media_id=media_id, size=len(data))
 
     async def discard(self, media_id: uuid.UUID) -> None:
