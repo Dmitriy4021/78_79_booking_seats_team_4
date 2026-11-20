@@ -45,7 +45,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
     finally:
         logger.info(LIFESPAN_APP_SHUTTING_DOWN_LOG_MESSAGE)
         try:
-            await app.state.redis.aclose()
+            redis = getattr(app.state, 'redis', None)
+            if redis is not None:
+                await redis.aclose()
         finally:
             await async_engine.dispose()
 

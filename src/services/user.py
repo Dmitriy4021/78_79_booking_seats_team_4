@@ -132,7 +132,7 @@ class UserService:
             logger.error(FIRST_ADMIN_INVALID_LOG_MESSAGE, errors=exc)
             raise
 
-        existing = await self._crud.get(admin_in.email, self._session, attr_name='email')
+        existing = await self._crud.get_by_email_or_phone(admin_in.email, self._session)
         if existing is not None:
             logger.info(FIRST_ADMIN_EXISTS_LOG_MESSAGE, email=admin_in.email, role=existing.role)
             return None
