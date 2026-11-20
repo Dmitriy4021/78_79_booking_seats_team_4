@@ -34,9 +34,7 @@ class TableService:
         show_active: bool | None = None,
     ) -> list[Table]:
         """Get all tables of a cafe."""
-        cafe_is_active = (
-            True if current_user.role == UserRole.USER else None
-        )
+        cafe_is_active = True if current_user.role == UserRole.USER else None
         await get_object_or_error(
             session=self._session,
             crud=self._cafe_crud,
@@ -64,9 +62,7 @@ class TableService:
         current_user: User,
     ) -> Table:
         """Get a table by ID within a cafe."""
-        cafe_is_active = (
-            True if current_user.role == UserRole.USER else None
-        )
+        cafe_is_active = True if current_user.role == UserRole.USER else None
         await get_object_or_error(
             session=self._session,
             crud=self._cafe_crud,

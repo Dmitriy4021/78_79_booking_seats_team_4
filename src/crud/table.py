@@ -18,11 +18,7 @@ class CRUDTable(CRUDBase[Table]):
         is_active: bool | None = None,
     ) -> list[Table]:
         """Get all tables of a cafe."""
-        query = (
-            select(Table)
-            .options(selectinload(Table.cafe))
-            .where(Table.cafe_id == cafe_id)
-        )
+        query = select(Table).options(selectinload(Table.cafe)).where(Table.cafe_id == cafe_id)
 
         if is_active is not None:
             query = query.where(Table.is_active == is_active)

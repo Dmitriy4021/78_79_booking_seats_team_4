@@ -15,13 +15,9 @@ from services.permissions import check_cafe_manager
 from services.validators import get_object_or_error
 
 TIME_SLOT_CREATED_LOG_MESSAGE = 'Time slot created: id={}'
-TIME_SLOT_CREATE_FAILED_LOG_MESSAGE = (
-    'Database error while creating a time slot.'
-)
+TIME_SLOT_CREATE_FAILED_LOG_MESSAGE = 'Database error while creating a time slot.'
 TIME_SLOT_UPDATED_LOG_MESSAGE = 'Time slot updated: id={}'
-TIME_SLOT_UPDATE_FAILED_LOG_MESSAGE = (
-    'Database error while updating a time slot.'
-)
+TIME_SLOT_UPDATE_FAILED_LOG_MESSAGE = 'Database error while updating a time slot.'
 
 
 class TimeSlotService:
@@ -39,9 +35,7 @@ class TimeSlotService:
         show_active: bool | None = None,
     ) -> list[TimeSlot]:
         """Get all time slots of a cafe."""
-        cafe_is_active = (
-            True if current_user.role == UserRole.USER else None
-        )
+        cafe_is_active = True if current_user.role == UserRole.USER else None
         await get_object_or_error(
             session=self._session,
             crud=self._cafe_crud,
@@ -68,9 +62,7 @@ class TimeSlotService:
         current_user: User,
     ) -> TimeSlot:
         """Get a time slot by ID within a cafe."""
-        cafe_is_active = (
-            True if current_user.role == UserRole.USER else None
-        )
+        cafe_is_active = True if current_user.role == UserRole.USER else None
         await get_object_or_error(
             session=self._session,
             crud=self._cafe_crud,
@@ -93,9 +85,7 @@ class TimeSlotService:
         )
 
         if time_slot is None:
-            raise NotFoundError(
-                f'Time slot with ID {time_slot_id} not found.'
-            )
+            raise NotFoundError(f'Time slot with ID {time_slot_id} not found.')
 
         return time_slot
 
