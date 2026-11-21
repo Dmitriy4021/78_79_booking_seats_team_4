@@ -80,10 +80,7 @@ class Settings(BaseSettings):
     notification_max_retries: int = Field(default=5, ge=0)
     """How many times a failed e-mail delivery is retried."""
     reminder_default_minutes: int = Field(default=60, ge=0)
-    """How long before the start a booking reminder is sent by default.
-
-    Also ``0`` - a special value = no reminder.
-    """
+    """Default reminder lead time in minutes (``0`` means no reminder)."""
     reminder_max_minutes: int = Field(default=7 * 24 * 60, gt=0)
     """The biggest allowed value of the reminder lead time, in minutes."""
 

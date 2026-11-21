@@ -1,5 +1,1 @@
-"""Notifications & reminders.
-
-* Staff notifications about bookings;
-* Reminders for clients.
-"""
+"""Notifications & reminders: booking e-mails to managers and reminders to clients."""
