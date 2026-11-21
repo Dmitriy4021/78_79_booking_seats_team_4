@@ -16,3 +16,11 @@ class BookingStatus(StrEnum):
     CANCELED = 'CANCELED'
     ACTIVE = 'ACTIVE'
     COMPLETED = 'COMPLETED'
+
+
+class BookingNotificationEvent(StrEnum):
+    """Booking events that cafe managers are notified about."""
+
+    CREATED = 'CREATED'
+    UPDATED = 'UPDATED'
+    CANCELED = 'CANCELED'

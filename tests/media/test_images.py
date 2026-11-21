@@ -58,7 +58,9 @@ def test_transparent_png_gets_a_white_background() -> None:
     result = convert(make_image_bytes('PNG', size=(10, 10), mode='RGBA', color=(0, 0, 0, 0)))
 
     with Image.open(io.BytesIO(result)) as image:
-        red, green, blue = image.getpixel((5, 5))  # type: ignore
+        pixel = image.getpixel((5, 5))
+    assert isinstance(pixel, tuple)
+    red, green, blue = pixel
     assert min(red, green, blue) >= 250
 
 
@@ -66,7 +68,9 @@ def test_palette_png_with_transparency_gets_a_white_background() -> None:
     result = convert(make_image_bytes('PNG', size=(10, 10), mode='P', color=0, transparency=0))
 
     with Image.open(io.BytesIO(result)) as image:
-        red, green, blue = image.getpixel((5, 5))  # type: ignore
+        pixel = image.getpixel((5, 5))
+    assert isinstance(pixel, tuple)
+    red, green, blue = pixel
     assert min(red, green, blue) >= 250
 
 
@@ -97,17 +101,17 @@ def test_format_is_taken_from_content_not_from_name() -> None:
     argvalues=[b'', b'definitely not an image', b'\x89PNG\r\n\x1a\n'],
 )
 def test_non_images_are_rejected(data: bytes) -> None:
-    with pytest.raises(InvalidImageError):
+    with pytest.raises(expected_exception=InvalidImageError):
         convert(data)
 
 
 def test_truncated_image_is_rejected() -> None:
-    with pytest.raises(InvalidImageError):
+    with pytest.raises(expected_exception=InvalidImageError):
         convert(make_noise_png()[:600])
 
 
 def test_image_over_pixel_limit_is_rejected() -> None:
-    with pytest.raises(ImageTooManyPixelsError):
+    with pytest.raises(expected_exception=ImageTooManyPixelsError):
         convert(make_image_bytes('PNG', size=(100, 100)), max_pixels=5000)
 
 
@@ -119,5 +123,5 @@ def test_image_exactly_at_pixel_limit_is_accepted() -> None:
 
 def test_decompression_bomb_is_rejected() -> None:
     source = make_image_bytes('PNG', size=(20000, 10000), mode='1', color=0)
-    with pytest.raises(ImageTooManyPixelsError):
+    with pytest.raises(expected_exception=ImageTooManyPixelsError):
         convert(source)

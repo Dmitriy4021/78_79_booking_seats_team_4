@@ -28,15 +28,11 @@ class TableCreate(TableBase):
 class TableUpdate(TableBase):
     """Schema for partially updating a table."""
 
-    is_active: bool | None = None
+    is_active: bool = True
 
-    @field_validator('seat_number', 'is_active', mode='before')
+    @field_validator('seat_number', mode='before')
     @classmethod
-    def reject_null_fields(
-        cls,
-        table_field_value: object,
-        validation_info: ValidationInfo,
-    ) -> object:
+    def reject_null_fields(cls, table_field_value: object, validation_info: ValidationInfo) -> object:
         """Reject null values for required table fields."""
         return validate_not_none(table_field_value, validation_info)
 

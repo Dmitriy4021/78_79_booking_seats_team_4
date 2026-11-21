@@ -17,3 +17,5 @@ wheels/
 
 # Old files
 *.old
+# Uploaded images
+.media_data/

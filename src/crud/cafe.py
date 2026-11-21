@@ -1,3 +1,6 @@
+from collections.abc import Iterable
+from typing import NamedTuple
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -6,6 +9,23 @@ from crud.base import CRUDBase
 from models.cafe import Cafe, cafe_managers
 from models.user import User
 from schemas.cafe import CafeCreate, CafeUpdate
+
+
+class Contact(NamedTuple):
+    """The user's contact data that is needed to send them a notification."""
+
+    id: int
+    username: str
+    email: str
+
+
+def to_contacts(rows: Iterable[tuple[int, str, str | None]]) -> list[Contact]:
+    """Turn ``(id, username, email)`` rows into a user contacts list.
+
+    This basically skips users without a recorded e-mail.
+    """
+    # PS. This method exists just to please type-checker
+    return [Contact(user_id, username, email) for user_id, username, email in rows if email]
 
 
 class CRUDCafe(CRUDBase[Cafe]):
@@ -113,6 +133,25 @@ class CRUDCafe(CRUDBase[Cafe]):
         )
         manager_exists = await session.scalar(select(manager_query.exists()))
         return bool(manager_exists)
+
+    async def get_manager_contacts(
+        self,
+        cafe_id: int,
+        session: AsyncSession,
+    ) -> list[Contact]:
+        """Get e-mail contacts of the active managers of the cafe."""
+        statement = (
+            select(User.id, User.username, User.email)
+            .join(target=cafe_managers, onclause=cafe_managers.c.manager_id == User.id)
+            .where(
+                cafe_managers.c.cafe_id == cafe_id,
+                User.is_active.is_(other=True),
+                User.email.is_not(other=None),
+            )
+            .order_by(User.id)
+        )
+        rows = (await session.execute(statement)).all()
+        return to_contacts(rows)
 
 
 cafe_crud = CRUDCafe(Cafe)

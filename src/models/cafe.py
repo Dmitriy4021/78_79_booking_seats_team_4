@@ -37,11 +37,8 @@ class Cafe(Base):
     address: Mapped[str] = mapped_column(String(length=CAFE_ADDRESS_MAX_LENGTH), nullable=False)
     phone: Mapped[str] = mapped_column(String(length=CAFE_PHONE_MAX_LENGTH), nullable=False)
     description: Mapped[str | None] = mapped_column(String(), nullable=True)
-    photo_id: Mapped[uuid.UUID | None] = mapped_column(UUID, nullable=True)
+    photo_id: Mapped[uuid.UUID | None] = mapped_column(UUID, ForeignKey('media.id'), nullable=True)
     managers: Mapped[list['User']] = relationship(
         secondary=cafe_managers,
         back_populates='managed_cafes',
     )
-
-    def __repr__(self) -> str:
-        return f'{super().__repr__()} name={self.name}, address={self.address}'

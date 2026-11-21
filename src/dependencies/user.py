@@ -28,11 +28,13 @@ async def get_current_user(
     if not token_data:
         raise UnauthorizedError
 
-    user_id = int(token_data.get('sub'))
-    if not user_id:
+    subject = token_data.get('sub')
+    if subject is None:
         raise UnauthorizedError
 
-    user = await user_crud.get(attr_name='id', attr_value=user_id, session=session, is_active=True)
+    user_id = int(subject)
+
+    user = await user_crud.get(obj_id=user_id, session=session, is_active=True)
     if not user:
         raise UnauthorizedError
 

@@ -1,37 +1,11 @@
 from fastapi import APIRouter, status
 
+from api.responses import AUTHENTICATED_ROUTER_RESPONSES, error_responses
 from dependencies.services import BookingServiceDep
 from dependencies.user import CurrentUser
 from schemas.booking import BookingCreate, BookingInfo, BookingUpdate
-from schemas.error import CustomError
 
-BOOKING_ERROR_RESPONSES = {
-    status.HTTP_400_BAD_REQUEST: {
-        'model': CustomError,
-        'description': 'Invalid booking parameters or operation.',
-    },
-    status.HTTP_403_FORBIDDEN: {
-        'model': CustomError,
-        'description': 'Access to the booking or the requested change is forbidden.',
-    },
-    status.HTTP_404_NOT_FOUND: {
-        'model': CustomError,
-        'description': 'Booking not found.',
-    },
-}
-
-router = APIRouter(
-    responses={
-        status.HTTP_401_UNAUTHORIZED: {
-            'model': CustomError,
-            'description': 'Authentication required.',
-        },
-        status.HTTP_422_UNPROCESSABLE_CONTENT: {
-            'model': CustomError,
-            'description': 'Invalid request data or booking time.',
-        },
-    },
-)
+router = APIRouter(responses=AUTHENTICATED_ROUTER_RESPONSES)
 
 
 @router.post(
@@ -44,9 +18,9 @@ router = APIRouter(
         'Validate resource availability, cafe membership, start time '
         'and conflicts with existing user and table bookings.'
     ),
-    responses={
-        status.HTTP_400_BAD_REQUEST: BOOKING_ERROR_RESPONSES[status.HTTP_400_BAD_REQUEST],
-    },
+    responses=error_responses({
+        status.HTTP_400_BAD_REQUEST: 'Invalid booking parameters or operation.',
+    }),
 )
 async def create_booking(
     booking_in: BookingCreate,
@@ -96,7 +70,11 @@ async def get_bookings(
         'Clients can access only their own bookings; administrators can access any booking. '
         'Managers can access bookings in assigned cafes and their own bookings in other cafes.'
     ),
-    responses=BOOKING_ERROR_RESPONSES,
+    responses=error_responses({
+        status.HTTP_400_BAD_REQUEST: 'Invalid booking parameters or operation.',
+        status.HTTP_403_FORBIDDEN: 'Access to the booking or the requested change is forbidden.',
+        status.HTTP_404_NOT_FOUND: 'Booking not found.',
+    }),
 )
 async def get_booking(
     booking_id: int,
@@ -121,7 +99,11 @@ async def get_booking(
         'Administrators and managers of the booking cafe are exempt from these time and status limits. '
         'Managers editing their own bookings in other cafes follow client restrictions.'
     ),
-    responses=BOOKING_ERROR_RESPONSES,
+    responses=error_responses({
+        status.HTTP_400_BAD_REQUEST: 'Invalid booking parameters or operation.',
+        status.HTTP_403_FORBIDDEN: 'Access to the booking or the requested change is forbidden.',
+        status.HTTP_404_NOT_FOUND: 'Booking not found.',
+    }),
 )
 async def update_booking(
     booking_id: int,

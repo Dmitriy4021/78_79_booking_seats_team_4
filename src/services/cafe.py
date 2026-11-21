@@ -10,6 +10,7 @@ from models.cafe import Cafe
 from models.user import User
 from schemas.cafe import CafeCreate, CafeUpdate
 from services.filters import get_active_filter
+from services.media.service import MediaService
 from services.permissions import check_cafe_manager
 from services.validators import validate_cafe_managers
 
@@ -26,6 +27,7 @@ class CafeService:
         self._session = session
         self._crud = cafe_crud
         self._user_crud = user_crud
+        self._media_service = MediaService(session)
 
     async def get_all_cafes(
         self,
@@ -64,6 +66,7 @@ class CafeService:
                 managers,
                 cafe_in.managers_id,
             )
+            await self._media_service.ensure_exists(cafe_in.photo_id)
             cafe = await self._crud.create_with_managers(
                 cafe_in,
                 self._session,
@@ -132,6 +135,8 @@ class CafeService:
                     managers,
                     manager_ids,
                 )
+            if 'photo_id' in cafe_in.model_fields_set:
+                await self._media_service.ensure_exists(cafe_in.photo_id)
             await self._crud.update_with_managers(
                 cafe,
                 cafe_in,

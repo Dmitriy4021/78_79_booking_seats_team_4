@@ -1,4 +1,6 @@
+import re
 from datetime import datetime as dt
+from string import ascii_lowercase, digits
 from typing import Annotated, Self
 
 from pydantic import (
@@ -16,9 +18,22 @@ from pydantic import (
 from core import constants as const
 from core.enums import UserRole
 from schemas.base import BaseSchema
-from schemas.validators import validate_not_none, validate_phone_number
+from schemas.validators import (
+    check_forbidden_words,
+    check_repetative_char,
+    validate_not_none,
+    validate_phone_number,
+)
 
 USER_INVALID_EMAIL_OR_PHONE_ERROR = 'Invalid email or phone'
+USER_INVALID_USERNAME_ERROR = 'Invalid username'
+USER_INVALID_PASSWORD_ERROR = 'Invalid password'
+
+RESERVED_USERNAMES = frozenset(('root', 'admin', 'moderator', 'support', 'me', 'manager'))
+INSECURE_PASSWORD_WORDS = ('qwerty', 'password', 'booking', 'table', 'manager', 'root', 'admin')
+FIELDS_CAN_NOT_BE_PASSWORD = ('email', 'username', 'phone', 'tg_id')
+CHARS_SEQUENCE = ascii_lowercase + digits
+
 
 PhoneNumber = Annotated[str, AfterValidator(validate_phone_number)]
 EmailField = Annotated[EmailStr, StringConstraints(max_length=const.USER_EMAIL_MAX_LENGTH)]
@@ -49,14 +64,42 @@ class UserBaseSchema(BaseSchema):
     phone: PhoneNumber | None = None
     tg_id: str | None = Field(None, max_length=const.USER_TELEGRAM_MAX_LENGTH)
 
+    @field_validator('username', mode='after')
+    @classmethod
+    def validate_username(cls, username: str) -> str:
+        """Validate and normalize username."""
+        if not re.fullmatch(const.USER_USERNAME_PATTERN, username):
+            raise ValueError(USER_INVALID_USERNAME_ERROR)
+
+        username = username.lower()
+        if username in RESERVED_USERNAMES:
+            raise ValueError(USER_INVALID_USERNAME_ERROR)
+
+        return username
+
+    @model_validator(mode='after')
+    def validate_password(self) -> Self:
+        """Validate password."""
+        if self.password is None:
+            return self
+
+        data = self.model_dump(exclude_none=True)
+        entered_values = [value for field, value in data.items() if field in FIELDS_CAN_NOT_BE_PASSWORD]
+
+        check_forbidden_words(self.password, entered_values + list(INSECURE_PASSWORD_WORDS))
+
+        check_repetative_char(self.password)
+
+        return self
+
 
 class UserUpdate(UserBaseSchema):
     """Pydantic schema made to update User info."""
 
     role: UserRole | None = None
-    is_active: bool | None = None
+    is_active: bool = True
 
-    @field_validator('username', 'password', 'is_active', 'role', mode='before')
+    @field_validator('username', 'password', 'role', mode='before')
     @classmethod
     def reject_null_field(cls, user_field_info: object, validation_info: ValidationInfo) -> object:
         """Exclude null value is passed in required fields."""

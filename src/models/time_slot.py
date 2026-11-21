@@ -22,11 +22,3 @@ class TimeSlot(Base):
     )
 
     cafe: Mapped['Cafe'] = relationship()
-
-    def __repr__(self) -> str:
-        return (
-            f'{super().__repr__()} '
-            f'cafe_id={self.cafe_id}, '
-            f'start_time={self.start_time}, '
-            f'end_time={self.end_time}'
-        )

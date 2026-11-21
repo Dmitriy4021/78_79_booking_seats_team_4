@@ -1,11 +1,12 @@
 import datetime as dt
 from collections.abc import Sequence
 
-from sqlalchemy import select
+from sqlalchemy import DateTime, Interval, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.sql.elements import ColumnElement
 
+from core.constants import BOOKING_TIMEZONE_NAME, REMINDER_DISABLED
 from core.enums import BookingStatus
 from crud.base import CRUDBase
 from models.booking import Booking, BookingTableSlot
@@ -91,6 +92,89 @@ class CRUDBooking(CRUDBase[Booking]):
         bookings = await session.scalars(bookings_query)
         return bookings.all()
 
+    async def get_due_reminder_ids(
+        self,
+        session: AsyncSession,
+        *,
+        now: dt.datetime,
+        date_from: dt.date,
+        date_to: dt.date,
+        limit: int,
+    ) -> list[int]:
+        """Get IDs of bookings whose reminder is due at ``now``, the soonest start first.
+
+        A booking is due if:
+        * it is active;
+        * has the ``BOOKING`` status;
+        * has the reminder switched on and not sent yet;
+        * takes place within the dates given;
+        * its owner is an active user with an e-mail address;
+        * ``start - remind_before_minutes <= now < start``, where
+          ``start`` is the beginning of its first active time slot in the booking timezone.
+        """
+        start_at = func.timezone(
+            BOOKING_TIMEZONE_NAME,
+            Booking.booking_date + func.min(TimeSlot.start_time),
+            type_=DateTime(timezone=True),
+        )
+        lead_time = func.make_interval(0, 0, 0, 0, 0, Booking.remind_before_minutes, type_=Interval)
+        statement = (
+            select(Booking.id)
+            .join(target=BookingTableSlot, onclause=BookingTableSlot.booking_id == Booking.id)
+            .join(target=TimeSlot, onclause=TimeSlot.id == BookingTableSlot.slot_id)
+            .join(target=User, onclause=User.id == Booking.user_id)
+            .where(
+                Booking.is_active.is_(True),
+                Booking.status == BookingStatus.BOOKING,
+                Booking.remind_before_minutes > 0,
+                Booking.reminder_sent_at.is_(other=None),
+                Booking.booking_date.between(cleft=date_from, cright=date_to),
+                BookingTableSlot.is_active.is_(other=True),
+                User.is_active.is_(other=True),
+                User.email.is_not(other=None),
+            )
+            .group_by(Booking.id, Booking.booking_date, Booking.remind_before_minutes)
+            .having(start_at - lead_time <= now, start_at > now)
+            .order_by(start_at, Booking.id)
+            .limit(limit)
+        )
+        return list(await session.scalars(statement))
+
+    async def claim_reminder(
+        self,
+        booking_id: int,
+        claimed_at: dt.datetime,
+        session: AsyncSession,
+    ) -> bool:
+        """Mark the reminder of a booking as sent, so only one celery worker sends it."""
+        statement = (
+            update(table=Booking)
+            .where(
+                Booking.id == booking_id,
+                Booking.is_active.is_(other=True),
+                Booking.status == BookingStatus.BOOKING,
+                Booking.remind_before_minutes > REMINDER_DISABLED,
+                Booking.reminder_sent_at.is_(other=None),
+            )
+            .values(reminder_sent_at=claimed_at, updated_at=Booking.updated_at)
+            .returning(Booking.id)
+        )
+        claimed_id = await session.scalar(statement)
+        return claimed_id is not None
+
+    async def release_reminder(
+        self,
+        booking_id: int,
+        session: AsyncSession,
+    ) -> None:
+        """Make a claimed reminder pending again (e.g. for failures)."""
+        release_statement = (
+            update(table=Booking)
+            .where(Booking.id == booking_id)
+            .values(reminder_sent_at=None, updated_at=Booking.updated_at)
+        )
+        await session.execute(release_statement)
+
     async def lock_booking_user(
         self,
         user_id: int,
@@ -159,6 +243,10 @@ class CRUDBooking(CRUDBase[Booking]):
             exclude_unset=True,
         )
         booking_fields = BookingUpdate(**booking_data)
+
+        if booking_data.get('booking_date', booking.booking_date) != booking.booking_date:
+            booking.reminder_sent_at = None
+
         await super().update(booking, booking_fields, session)
 
         if booking_in.tables_slots is not None:
@@ -171,11 +259,21 @@ class CRUDBooking(CRUDBase[Booking]):
                 (table_slot.table_id, table_slot.slot_id) for table_slot in booking_in.tables_slots
             }
             existing_pairs = set()
+            previous_slot_ids = set()
 
             for booking_link in booking_links:
                 pair = (booking_link.table_id, booking_link.slot_id)
                 existing_pairs.add(pair)
+                if booking_link.is_active:
+                    previous_slot_ids.add(booking_link.slot_id)
                 booking_link.is_active = pair in requested_pairs
+
+            requested_slot_ids = {slot_id for _, slot_id in requested_pairs}
+            if requested_slot_ids != previous_slot_ids and (
+                await self._first_slot_start(previous_slot_ids, session)
+                != await self._first_slot_start(requested_slot_ids, session)
+            ):
+                booking.reminder_sent_at = None
 
             new_pairs = requested_pairs - existing_pairs
             session.add_all([
@@ -191,6 +289,13 @@ class CRUDBooking(CRUDBase[Booking]):
             await session.flush()
 
         return booking
+
+    @staticmethod
+    async def _first_slot_start(slot_ids: set[int], session: AsyncSession) -> dt.time | None:
+        """Get the earliest start time among the given time slots."""
+        if not slot_ids:
+            return None
+        return await session.scalar(select(func.min(TimeSlot.start_time)).where(TimeSlot.id.in_(slot_ids)))
 
     @staticmethod
     async def _has_booking_overlap(

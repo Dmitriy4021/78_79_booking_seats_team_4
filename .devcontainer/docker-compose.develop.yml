@@ -83,41 +83,51 @@ services:
     restart: unless-stopped
 
   celery-worker:
-    build: .
-    volumes:
-      - ..:/workspace:cached
-    working_dir: /workspace/src
+    build:
+      context: ..
+      dockerfile: Dockerfile
     env_file:
       - ../infra/.env
-    command:
-      - /workspace/.venv/bin/python
-      - -m
+    entrypoint:
       - celery
       - -A
       - tasks.celery_app:celery_app
       - worker
-      - -Q
-      - high_priority,default
       - --pool=threads
       - --concurrency=4
       - --loglevel=info
     depends_on:
+      db:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
-    profiles:
-      - develop
+    restart: unless-stopped
+
+  celery-beat:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    env_file:
+      - ../infra/.env
+    entrypoint:
+      - celery
+      - -A
+      - tasks.celery_app:celery_app
+      - beat
+      - --loglevel=info
+      - --schedule=/tmp/celerybeat-schedule
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     restart: unless-stopped
 
   flower:
-    build: .
-    volumes:
-      - ..:/workspace:cached
-    working_dir: /workspace/src
+    build:
+      context: ..
+      dockerfile: Dockerfile
     env_file:
       - ../infra/.env
-    command:
-      - /workspace/.venv/bin/python
-      - -m
+    entrypoint:
       - celery
       - -A
       - tasks.celery_app:celery_app
@@ -130,6 +140,10 @@ services:
         condition: service_healthy
       celery-worker:
         condition: service_started
-    profiles:
-      - develop
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    ports:
+      - "127.0.0.1:8025:8025"
     restart: unless-stopped

@@ -39,27 +39,29 @@ class CafeCreate(CafeBase):
     phone: str = Field(..., min_length=CAFE_PHONE_MIN_LENGTH, max_length=CAFE_PHONE_MAX_LENGTH)
     managers_id: list[int]
 
+    @field_validator('photo_id', mode='before')
+    @classmethod
+    def reject_null_photo_id(cls, photo_id: object, validation_info: ValidationInfo) -> object:
+        """Reject null photo_id."""
+        return validate_not_none(photo_id, validation_info)
+
 
 class CafeUpdate(CafeBase):
     """Schema for partially updating a cafe."""
 
-    is_active: bool | None = None
+    is_active: bool = True
     managers_id: list[int] | None = None
 
     @field_validator(
         'name',
         'address',
         'phone',
-        'is_active',
         'managers_id',
+        'photo_id',
         mode='before',
     )
     @classmethod
-    def reject_null_fields(
-        cls,
-        cafe_field_value: object,
-        validation_info: ValidationInfo,
-    ) -> object:
+    def reject_null_fields(cls, cafe_field_value: object, validation_info: ValidationInfo) -> object:
         """Reject null values for required cafe fields."""
         return validate_not_none(cafe_field_value, validation_info)
 

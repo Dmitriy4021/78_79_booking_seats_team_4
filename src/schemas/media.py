@@ -2,39 +2,24 @@
 
 import uuid
 
-from pydantic import computed_field
-
 from schemas.base import BaseSchema
 
 
 class MediaCreate(BaseSchema):
-    """Data to store a new image.
+    """Data to store a new image record (internal, not a part of the API).
 
-    internal, not a part of the API.
-    It is needed to be compatible with ``CRUDBase.create``:
-
-    .. code-block:: python
-
-        media_crud.create(MediaCreate(...), session)
+    It is needed to be compatible with ``CRUDBase.create``.
 
     Attributes
     ----------
-    data
-        The JPEG file. It *must* already be validated and converted.
-    uploaded_by
-        ID of the user who uploads the image, ``None`` if unknown (e.g. deleted user).
     size
-        Size of ``data`` in bytes.
+        Size of the (already converted) image file in bytes.
+    uploaded_by
+        ID of the user who uploads the image, ``None`` if unknown.
     """
 
-    data: bytes
+    size: int
     uploaded_by: int | None = None
-
-    @computed_field
-    @property
-    def size(self) -> int:
-        """Size of ``data`` in bytes."""
-        return len(self.data)
 
 
 class MediaInfo(BaseSchema):

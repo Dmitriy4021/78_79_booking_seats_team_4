@@ -6,7 +6,8 @@ from redis.asyncio import Redis
 
 def get_redis(request: Request) -> Redis:
     """Get the Redis client (for FastAPI Depends)."""
-    return request.app.state.redis
+    redis: Redis = request.app.state.redis
+    return redis
 
 
 RedisDep = Annotated[Redis, Depends(get_redis)]

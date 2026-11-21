@@ -31,7 +31,7 @@ ENV UV_PYTHON="python3.12" \
 
 WORKDIR /app
 
-RUN mkdir -p /app/.logs
+RUN mkdir -p /app/.logs /app/.media_data
 
 COPY --chown=$USER_ID:$GROUP_ID pyproject.toml uv.lock entrypoint.sh /app/
 
