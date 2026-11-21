@@ -1,3 +1,5 @@
+from typing import Any
+
 from loguru import logger
 from pydantic import ConfigDict, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
@@ -10,7 +12,7 @@ from crud.user import user_crud
 from exceptions import UnprocessableError
 from models.user import User
 from schemas.base import BaseSchema
-from schemas.user import AuthData, EmailField, PhoneNumber, TokenData, UserCreate, Username
+from schemas.user import AuthData, EmailField, PhoneNumber, TokenData, UserCreate, UserUpdate, Username
 from services.validators import (
     check_duplicate,
     check_forbidden_fields,
@@ -21,7 +23,7 @@ from utils.common import utcnow
 
 # Service constants
 USER_UNIQUE_FIELDS = {'email', 'phone', 'tg_id'}
-USER_RULES = {
+USER_RULES: dict[str, Any] = {
     UserRole.ADMIN: {'has_access': (UserRole.MANAGER, UserRole.USER), 'forbidden_fields': None},
     UserRole.MANAGER: {'has_access': (UserRole.USER,), 'forbidden_fields': ('role',)},
     UserRole.USER: {'has_access': None, 'forbidden_fields': ('role', 'is_active')},
@@ -78,7 +80,7 @@ class UserService:
         self._session = session
         self._crud = user_crud
 
-    async def create(self, obj_in: BaseSchema) -> User:
+    async def create(self, obj_in: UserCreate) -> User:
         """Create new User, hash password and exclude duplicated values with error.
 
         Parameters
@@ -118,21 +120,23 @@ class UserService:
 
     async def create_first_admin(self) -> User | None:
         """Create the administrator from the ``FIRST_ADMIN_*`` settings, unless that user already exists."""
-        if not settings.first_admin_email or not settings.first_admin_password:
+        email = settings.first_admin_email
+        password = settings.first_admin_password
+        if not email or not password:
             logger.warning(FIRST_ADMIN_NOT_SET_LOG_MESSAGE)
             return None
 
         try:
             admin_in = FirstAdminCreate(
                 username=settings.first_admin_username,
-                email=settings.first_admin_email,
-                password=settings.first_admin_password,
+                email=email,
+                password=password,
             )
         except ValidationError as exc:
             logger.error(FIRST_ADMIN_INVALID_LOG_MESSAGE, errors=exc)
             raise
 
-        existing = await self._crud.get_by_email_or_phone(admin_in.email, self._session)
+        existing = await self._crud.get_by_email_or_phone(email, self._session)
         if existing is not None:
             logger.info(FIRST_ADMIN_EXISTS_LOG_MESSAGE, email=admin_in.email, role=existing.role)
             return None
@@ -141,7 +145,7 @@ class UserService:
         logger.info(FIRST_ADMIN_CREATED_LOG_MESSAGE, email=admin.email)
         return admin
 
-    async def update(self, obj_in: BaseSchema, current_user: User, db_obj: User | None = None) -> User:
+    async def update(self, obj_in: UserUpdate, current_user: User, db_obj: User | None = None) -> User:
         """Update User, also hash password if it in schema and write it into database.
 
         Parameters
@@ -217,7 +221,7 @@ class UserService:
     async def get_list(self, current_user: User) -> list[User]:
         """Check User rights and return list of users to trusted User."""
         logger.info(USER_PERFORM_GET_LIST_MESSAGE.format(username=current_user.username))
-        return await user_crud.get_multi(session=self._session, is_active=None)
+        return list(await user_crud.get_multi(session=self._session, is_active=None))
 
     async def authenticate(self, schema: AuthData) -> TokenData:
         """Authenticate user by it login."""
@@ -231,6 +235,6 @@ class UserService:
 
         if verify_password(schema_data['password'], user.password_hash):
             data = {'sub': str(user.id)}
-            return {'access_token': create_access_token(data), 'token_type': 'bearer'}
+            return TokenData(access_token=create_access_token(data))
 
         raise UnprocessableError

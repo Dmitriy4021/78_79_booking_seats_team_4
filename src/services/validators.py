@@ -51,7 +51,7 @@ async def check_duplicate(
         )
 
 
-async def get_object_or_error[ModelType](
+async def get_object_or_error[ModelType: Base](
     session: AsyncSession,
     crud: CRUDBase[ModelType],
     obj_id: int | UUID,
@@ -92,7 +92,7 @@ def check_user_rights(
         check_forbidden_fields(rules[current_user.role].get('forbidden_fields'), data)
 
 
-def check_forbidden_fields(forbidden_fields: tuple | None, data: dict[str, Any]) -> None:
+def check_forbidden_fields(forbidden_fields: tuple[str, ...] | None, data: dict[str, Any]) -> None:
     """Check forbidden field in data exists."""
     if not forbidden_fields:
         return

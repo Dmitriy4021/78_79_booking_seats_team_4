@@ -1,4 +1,5 @@
 import datetime as dt
+from typing import Any
 
 import jwt
 from pwdlib import PasswordHash
@@ -20,7 +21,7 @@ def verify_password(raw_password: str, hashed_password: str) -> bool:
     return password_hash.verify(raw_password, hashed_password)
 
 
-def create_access_token(data: dict, expires_td: dt.timedelta | None = None) -> str:
+def create_access_token(data: dict[str, Any], expires_td: dt.timedelta | None = None) -> str:
     """Create access JWT for User authorization."""
     token_expires = utcnow()
     token_expires += expires_td if expires_td else dt.timedelta(seconds=settings.access_token_expire_seconds)
@@ -29,7 +30,7 @@ def create_access_token(data: dict, expires_td: dt.timedelta | None = None) -> s
     return jwt.encode(data, key=settings.secret_key, algorithm=settings.algorithm)
 
 
-def decode_token(token: str) -> dict:
+def decode_token(token: str) -> dict[str, Any] | None:
     """Decode JWT into dictionary."""
     try:
         return jwt.decode(token, key=settings.secret_key, algorithms=[settings.algorithm])

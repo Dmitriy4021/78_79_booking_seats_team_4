@@ -58,7 +58,9 @@ def test_transparent_png_gets_a_white_background() -> None:
     result = convert(make_image_bytes('PNG', size=(10, 10), mode='RGBA', color=(0, 0, 0, 0)))
 
     with Image.open(io.BytesIO(result)) as image:
-        red, green, blue = image.getpixel((5, 5))  # type: ignore
+        pixel = image.getpixel((5, 5))
+    assert isinstance(pixel, tuple)
+    red, green, blue = pixel
     assert min(red, green, blue) >= 250
 
 
@@ -66,7 +68,9 @@ def test_palette_png_with_transparency_gets_a_white_background() -> None:
     result = convert(make_image_bytes('PNG', size=(10, 10), mode='P', color=0, transparency=0))
 
     with Image.open(io.BytesIO(result)) as image:
-        red, green, blue = image.getpixel((5, 5))  # type: ignore
+        pixel = image.getpixel((5, 5))
+    assert isinstance(pixel, tuple)
+    red, green, blue = pixel
     assert min(red, green, blue) >= 250
 
 

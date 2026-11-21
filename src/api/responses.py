@@ -1,10 +1,14 @@
+from typing import Any
+
 from fastapi import status
 from pydantic import BaseModel
 
 from schemas.error import CustomError
 
 
-def error_responses(descriptions: dict[int, str], model: type[BaseModel] = CustomError) -> dict[int, dict]:
+def error_responses(
+    descriptions: dict[int, str], model: type[BaseModel] = CustomError
+) -> dict[int | str, dict[str, Any]]:
     """Build OpenAPI response definitions for the given error descriptions."""
     return {code: {'model': model, 'description': text} for code, text in descriptions.items()}
 

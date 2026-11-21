@@ -3,6 +3,7 @@ from fastapi import APIRouter, status
 from api.responses import AUTHENTICATED_ROUTER_RESPONSES, error_responses
 from dependencies.services import TimeSlotServiceDep
 from dependencies.user import CurrentStaffUser, CurrentUser
+from models.time_slot import TimeSlot
 from schemas.time_slot import TimeSlotCreate, TimeSlotInfo, TimeSlotUpdate
 
 router = APIRouter(responses=AUTHENTICATED_ROUTER_RESPONSES)
@@ -30,7 +31,7 @@ async def get_time_slots(
     service: TimeSlotServiceDep,
     current_user: CurrentUser,
     show_active: bool | None = None,
-) -> list[TimeSlotInfo]:
+) -> list[TimeSlot]:
     """Get all time slots of a cafe."""
     return await service.get_time_slots_by_cafe(
         cafe_id=cafe_id,
@@ -64,7 +65,7 @@ async def create_time_slot(
     time_slot_in: TimeSlotCreate,
     service: TimeSlotServiceDep,
     current_user: CurrentStaffUser,
-) -> TimeSlotInfo:
+) -> TimeSlot:
     """Create a time slot in a cafe."""
     return await service.create_time_slot(
         cafe_id=cafe_id,
@@ -95,7 +96,7 @@ async def get_time_slot(
     time_slot_id: int,
     service: TimeSlotServiceDep,
     current_user: CurrentUser,
-) -> TimeSlotInfo:
+) -> TimeSlot:
     """Get a time slot by ID within a cafe."""
     return await service.get_time_slot_by_id(
         cafe_id=cafe_id,
@@ -133,7 +134,7 @@ async def update_time_slot(
     time_slot_in: TimeSlotUpdate,
     service: TimeSlotServiceDep,
     current_user: CurrentStaffUser,
-) -> TimeSlotInfo:
+) -> TimeSlot:
     """Update a time slot within a cafe."""
     return await service.update_time_slot(
         cafe_id=cafe_id,

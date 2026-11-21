@@ -3,6 +3,7 @@ from fastapi import APIRouter, status
 from api.responses import AUTHENTICATED_ROUTER_RESPONSES, error_responses
 from dependencies.services import TableServiceDep
 from dependencies.user import CurrentStaffUser, CurrentUser
+from models.table import Table
 from schemas.table import TableCreate, TableInfo, TableUpdate
 
 router = APIRouter(responses=AUTHENTICATED_ROUTER_RESPONSES)
@@ -30,7 +31,7 @@ async def get_tables(
     service: TableServiceDep,
     current_user: CurrentUser,
     show_active: bool | None = None,
-) -> list[TableInfo]:
+) -> list[Table]:
     """Get all tables of a cafe."""
     return await service.get_tables_by_cafe(
         cafe_id=cafe_id,
@@ -62,7 +63,7 @@ async def create_table(
     table_in: TableCreate,
     service: TableServiceDep,
     current_user: CurrentStaffUser,
-) -> TableInfo:
+) -> Table:
     """Create a table in a cafe."""
     return await service.create_table(
         cafe_id=cafe_id,
@@ -93,7 +94,7 @@ async def get_table(
     table_id: int,
     service: TableServiceDep,
     current_user: CurrentUser,
-) -> TableInfo:
+) -> Table:
     """Get a table by ID within a cafe."""
     return await service.get_table_by_id(
         cafe_id=cafe_id,
@@ -127,7 +128,7 @@ async def update_table(
     table_in: TableUpdate,
     service: TableServiceDep,
     current_user: CurrentStaffUser,
-) -> TableInfo:
+) -> Table:
     """Update a table within a cafe."""
     return await service.update_table(
         cafe_id=cafe_id,

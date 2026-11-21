@@ -27,7 +27,7 @@ async def create_first_admin() -> None:
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncGenerator:
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """FastAPI application lifespan.
 
     * code before ``yield`` runs on startup;
@@ -72,7 +72,7 @@ app.include_router(v1_api_router)
 
 
 @app.get(path='/')
-async def index() -> dict:
+async def index() -> dict[str, str]:
     """Index page.
 
     Shows basic information about the application.
