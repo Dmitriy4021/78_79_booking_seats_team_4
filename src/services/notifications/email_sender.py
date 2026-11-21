@@ -43,6 +43,8 @@ def send_email(recipients: Sequence[str], email: RenderedEmail) -> None:
     (see ``is_permanent_failure``).
     """
     message = build_message(recipients, email)
+
+    connection: smtplib.SMTP
     if settings.smtp_security == 'ssl':
         connection = smtplib.SMTP_SSL(
             settings.smtp_host,

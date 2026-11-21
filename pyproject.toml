@@ -27,6 +27,8 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "celery-types>=0.26.0",
+    "mypy>=2.4.1",
     "pre-commit>=4.6.0",
     "pytest>=8.3.0",
     "pytest-asyncio>=1.0.0",
@@ -44,3 +46,6 @@ include = ["src/schemas/**"]
 
 [tool.ty.overrides.rules]
 incompatible-mutable-override = "ignore"
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
