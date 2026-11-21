@@ -15,5 +15,7 @@ wheels/
 # Logs
 .logs/
 
+# Old files
+*.old
 # Uploaded images
 .media_data/
