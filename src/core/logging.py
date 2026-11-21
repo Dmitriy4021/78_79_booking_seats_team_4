@@ -1,38 +1,7 @@
-"""Centralized logging.
+"""Centralized logging: all records (ours and stdlib's) go through loguru to the console and a rotated file.
 
-Every log record (ours, uvicorn's, SQLAlchemy's, ...) goes through ``loguru`` into two sinks (per spec):
-
-* the console;
-* a size-rotated file.
-
-Each record provides (per spec):
-
-* Date and time of the record.
-* The logging level.
-* The user (username, id) on whose behalf it was made. If a record was made not on behalf of any user then
-  it's logged as ``SYSTEM (id=-)``.
-* The event's description.
-
-An example of a log line:
-
-.. code-block:: log
-
-    2026-11-14 12:00:00.123 +00:00 | 💬 INFO     | alice (id=7) | crud.base | Created record in table "cafes"
-    2026-11-14 18:54:19.978 +00:00 | 💬 INFO     | SYSTEM (id=-) | main | GET / -> 200 (3 ms)
-    2026-11-14 18:55:02.410 +00:00 | ❌ ERROR    | SYSTEM (id=-) | main | GET /error -> 500 (18 ms)
-
-
-How the user gets into a record
--------------------------------
-it's a bit convoluted so here is some explanation:
-
-* For every HTTP request ``RequestLoggingMiddleware`` opens a ``log_context()`` that sets everything to be
-  credited to ``SYSTEM`` until user is set;
-* The authentication dependency ``CurrentUser`` calls ``set_log_user()`` once the user is known;
-* from then on, *every* record made while serving that request carries the user data.
-
-Any other code in the repository (e.g background tasks) can do the same with
-``with log_context(user_id, username):``.
+Records are credited to ``SYSTEM`` unless a user is set: ``RequestLoggingMiddleware`` opens
+a ``log_context()`` per request and ``CurrentUser`` fills in the user with ``set_log_user()``.
 """
 
 import inspect
@@ -61,27 +30,15 @@ __all__ = [
     'set_log_user',
 ]
 
-LEVEL_ICONS = {
-    'TRACE': '🔍',
-    'DEBUG': '🐛',
-    'INFO': '💬',
-    'SUCCESS': '✅',
-    'WARNING': '🔶',
-    'ERROR': '❌',
-    'CRITICAL': '💀',
-}
-
-ICON_FORMAT = '{level.icon} '
-
 FILE_FORMAT = (
     '{time:YYYY-MM-DD HH:mm:ss.SSS Z} '
-    f'| {ICON_FORMAT}{{level: <8}} '
+    '| {level: <8} '
     '| {extra[username]} (id={extra[user_id]}) '
     '| {name} | {message}'
 )
 CONSOLE_FORMAT = (
     '<green>{time:YYYY-MM-DD HH:mm:ss.SSS Z}</green> '
-    f'| {ICON_FORMAT}<level>{{level: <8}}</level> '
+    '| <level>{level: <8}</level> '
     '| <cyan>{extra[username]}</cyan> (id={extra[user_id]}) '
     '| <dim>{name}</dim> '
     '| <level>{message}</level>'
@@ -107,15 +64,7 @@ _DISABLED_STDLIB_LOGGERS = (
 
 @dataclass
 class LogUser:
-    """The user to whom log records of the current context are credited.
-
-    Parameters
-    ----------
-    user_id
-        ID of the user (``-`` for the system).
-    username
-        Name of the user (``SYSTEM`` for the system).
-    """
+    """The user to whom log records of the current context are credited."""
 
     user_id: int | str = SYSTEM_USER_ID
     username: str = SYSTEM_USERNAME
@@ -129,23 +78,7 @@ def log_context(
     user_id: int | str = SYSTEM_USER_ID,
     username: str = SYSTEM_USERNAME,
 ) -> Generator[LogUser]:
-    """Credit all log records made inside the ``with log_context`` block to a user.
-
-    Initially, the user is considered ``SYSTEM``.
-    Then ``set_log_user`` method (defined below) sets it later somewhere.
-
-    Parameters
-    ----------
-    user_id
-        ID of the user the records are credited to.
-    username
-        Name of the user.
-
-    Yields
-    ------
-    LogUser
-        The dataclass of the current user. It's mutable by design.
-    """
+    """Credit all log records made inside the block to a user (``SYSTEM`` by default)."""
     holder = LogUser(user_id=user_id, username=username)
     token = _log_user_var.set(holder)
     try:
@@ -155,20 +88,7 @@ def log_context(
 
 
 def set_log_user(user_id: int | str, username: str) -> None:
-    """Credit the rest of the current log context to this user.
-
-    This method is supposed to be called right after the user is authenticated,
-    e.g. in ``CurrentUser`` dependency. The holder is mutated/changed *in place*.
-
-    If there is currently no open context var then a new one is started.
-
-    Parameters
-    ----------
-    user_id
-        ID of the authenticated user.
-    username
-        Name of the authenticated user.
-    """
+    """Credit the rest of the current log context to this user (mutates the holder in place)."""
     holder = _log_user_var.get()
     if holder is None:
         _log_user_var.set(LogUser(user_id=user_id, username=username))
@@ -185,14 +105,7 @@ def _patch_record(record: 'Record') -> None:
 
 
 class InterceptHandler(logging.Handler):
-    """Forward standard-library ``logging`` records to loguru.
-
-    This is the recipe from the `loguru documentation
-    <https://loguru.readthedocs.io/en/stable/overview.html#entirely-compatible-with-standard-logging>`_.
-
-    Internally, uvicorn and FastAPI utilize standard logging module, so we have to do some extra setup
-    to intercept it. And it formats them in the same style as our application's own logs.
-    """
+    """Forward standard-library ``logging`` records (uvicorn, FastAPI, ...) to loguru."""
 
     def emit(self, record: logging.LogRecord) -> None:
         """Re-emit the record through loguru."""
@@ -227,13 +140,7 @@ def _intercept_stdlib_logging() -> None:
 
 
 def _add_file_sink() -> Path | None:
-    """Add the rotated log file as a loguru sink.
-
-    Returns
-    -------
-    Path | None
-        Path of the log file, or ``None`` if the file could not be setup.
-    """
+    """Add the rotated log file as a loguru sink; return its path, or ``None`` if it's unavailable."""
     log_file_path = settings.log_dir / LOG_FILE_NAME
     try:
         settings.log_dir.mkdir(parents=True, exist_ok=True)
@@ -254,24 +161,12 @@ def _add_file_sink() -> Path | None:
     return log_file_path
 
 
-def _set_level_icons() -> None:
-    """Set the icons of the log levels (see ``LEVEL_ICONS``)."""
-    for level, icon in LEVEL_ICONS.items():
-        logger.level(level, icon=icon)
-
-
-def _console_supports_icons() -> bool:
-    """Whether the console can print emoji."""
-    return (sys.stderr.encoding or '').lower().replace('-', '').startswith('utf')
-
-
 def _add_console_sink() -> None:
     """Add the console log as a loguru sink."""
-    console_format = CONSOLE_FORMAT if _console_supports_icons() else CONSOLE_FORMAT.replace(ICON_FORMAT, '')
     logger.add(
         sink=sys.stderr,
         level=settings.log_level,
-        format=console_format,
+        format=CONSOLE_FORMAT,
         colorize=True,
         backtrace=True,
         diagnose=False,
@@ -282,7 +177,6 @@ def configure_loguru() -> None:
     """Set up logging for the whole application."""
     logger.remove()
     logger.configure(patcher=_patch_record)
-    _set_level_icons()
     _add_console_sink()
     log_file_path = _add_file_sink()
     _intercept_stdlib_logging()

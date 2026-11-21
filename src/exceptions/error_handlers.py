@@ -11,10 +11,7 @@ def _error_handler_response(
     status_code: int,
     message: str,
 ) -> JSONResponse:
-    """Create a unified error response.
-
-    The message is also put on ``request.state`` for ``RequestLoggingMiddleware`` that logs the request.
-    """
+    """Create a unified error response and pass its message to ``RequestLoggingMiddleware``."""
     request.state.error_message = message
     return JSONResponse(
         status_code=status_code,
@@ -26,12 +23,7 @@ def _error_handler_response(
 
 
 def register_exception_handlers(app: FastAPI) -> None:
-    """Attach all exception handlers to the application.
-
-    To avoid double logging - handlers don't log anything themselves:
-    * ``RequestLoggingMiddleware`` logs the request once (with the error message).
-    * Unexpected errors are logged and turned into 500 by that middleware too.
-    """
+    """Attach all exception handlers (they don't log: ``RequestLoggingMiddleware`` does)."""
 
     @app.exception_handler(AppError)
     async def app_logic_error_handler(request: Request, exc: AppError) -> JSONResponse:
