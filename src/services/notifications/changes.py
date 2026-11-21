@@ -52,13 +52,7 @@ def classify_change(
     before: BookingSnapshot,
     after: BookingSnapshot,
 ) -> BookingNotificationEvent | None:
-    """Decide which notification (if any) a booking change deserves.
-
-    * nothing changed - no notification;
-    * the booking was canceled (status ``CANCELED`` or deactivated) - ``CANCELED``;
-    * only the status moved to ``ACTIVE`` / ``COMPLETED`` (guests arrived / left) - no notification;
-    * anything else (date, time, tables, guests, note, restoring a booking) - ``UPDATED``.
-    """
+    """Return ``CANCELED``, ``UPDATED`` or ``None`` (nothing or only a routine status change)."""
     changed = set(diff_snapshots(before, after))
     if not changed:
         return None

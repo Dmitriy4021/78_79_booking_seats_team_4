@@ -30,10 +30,7 @@ REMINDER_POSTPONED_LOG_MESSAGE = 'Reminder of booking id={} is pending again, th
 DB_RETRY_ERRORS = (OperationalError, InterfaceError)
 """Transient database errors."""
 NETWORK_RETRY_ERRORS = (OSError,)
-"""Transient SMTP / network errors (``smtplib.SMTPException`` is an ``OSError`` too).
-
-Permanent SMTP failures are caught before Celery sees them.
-"""
+"""Transient SMTP / network errors (``smtplib.SMTPException`` is an ``OSError`` too)."""
 BACKOFF_OPTIONS: dict[str, Any] = {
     'retry_backoff': True,
     'retry_backoff_max': NOTIFICATION_RETRY_BACKOFF_MAX,
@@ -88,13 +85,7 @@ def notify_booking_event(
 
 @celery_app.task(name=TASK_SEND_BOOKING_REMINDER, **REMINDER_RETRY_OPTIONS)
 def send_booking_reminder(booking_id: int) -> str:
-    """Remind the owner of a booking about it by e-mail.
-
-    The reminder is claimed first, so only one worker sends it. If the delivery fails for now, the claim
-    is released and the task ends: the reminder is pending again, so the next sweep (a minute later)
-    queues it again, until the booking starts. A Celery retry on top of that would only pile up
-    duplicate tasks. A permanently refused reminder stays claimed and is not sent again.
-    """
+    """Claim the reminder and e-mail it; on a temporary failure release it for the next sweep."""
     with log_context():
         if not settings.email_enabled:
             logger.warning(EMAIL_DISABLED_LOG_MESSAGE, TASK_SEND_BOOKING_REMINDER)

@@ -101,17 +101,7 @@ class CRUDBooking(CRUDBase[Booking]):
         date_to: dt.date,
         limit: int,
     ) -> list[int]:
-        """Get IDs of bookings whose reminder is due at ``now``, the soonest start first.
-
-        A booking is due if:
-        * it is active;
-        * has the ``BOOKING`` status;
-        * has the reminder switched on and not sent yet;
-        * takes place within the dates given;
-        * its owner is an active user with an e-mail address;
-        * ``start - remind_before_minutes <= now < start``, where
-          ``start`` is the beginning of its first active time slot in the booking timezone.
-        """
+        """IDs of pending bookings with ``start - remind_before_minutes <= now < start`` (soonest first)."""
         start_at = func.timezone(
             BOOKING_TIMEZONE_NAME,
             Booking.booking_date + func.min(TimeSlot.start_time),
