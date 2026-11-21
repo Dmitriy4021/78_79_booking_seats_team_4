@@ -17,8 +17,9 @@ An example of a log line:
 
 .. code-block:: log
 
-    2026-11-14 12:00:00.123 +00:00 | INFO | alice (id=7) | crud.base | Created record in table "cafes"
-    2026-11-14 18:54:19.978 +00:00 | INFO | SYSTEM (id=-) | middlewares.request_logging | GET / -> 200 (3 ms)
+    2026-11-14 12:00:00.123 +00:00 | 💬 INFO     | alice (id=7) | crud.base | Created record in table "cafes"
+    2026-11-14 18:54:19.978 +00:00 | 💬 INFO     | SYSTEM (id=-) | main | GET / -> 200 (3 ms)
+    2026-11-14 18:55:02.410 +00:00 | ❌ ERROR    | SYSTEM (id=-) | main | GET /error -> 500 (18 ms)
 
 
 How the user gets into a record
@@ -60,15 +61,27 @@ __all__ = [
     'set_log_user',
 ]
 
+LEVEL_ICONS = {
+    'TRACE': '🔍',
+    'DEBUG': '🐛',
+    'INFO': '💬',
+    'SUCCESS': '✅',
+    'WARNING': '🔶',
+    'ERROR': '❌',
+    'CRITICAL': '💀',
+}
+
+ICON_FORMAT = '{level.icon} '
+
 FILE_FORMAT = (
     '{time:YYYY-MM-DD HH:mm:ss.SSS Z} '
-    '| {level: <8} '
+    f'| {ICON_FORMAT}{{level: <8}} '
     '| {extra[username]} (id={extra[user_id]}) '
     '| {name} | {message}'
 )
 CONSOLE_FORMAT = (
     '<green>{time:YYYY-MM-DD HH:mm:ss.SSS Z}</green> '
-    '| <level>{level: <8}</level> '
+    f'| {ICON_FORMAT}<level>{{level: <8}}</level> '
     '| <cyan>{extra[username]}</cyan> (id={extra[user_id]}) '
     '| <dim>{name}</dim> '
     '| <level>{message}</level>'
@@ -241,12 +254,24 @@ def _add_file_sink() -> Path | None:
     return log_file_path
 
 
+def _set_level_icons() -> None:
+    """Set the icons of the log levels (see ``LEVEL_ICONS``)."""
+    for level, icon in LEVEL_ICONS.items():
+        logger.level(level, icon=icon)
+
+
+def _console_supports_icons() -> bool:
+    """Whether the console can print emoji."""
+    return (sys.stderr.encoding or '').lower().replace('-', '').startswith('utf')
+
+
 def _add_console_sink() -> None:
     """Add the console log as a loguru sink."""
+    console_format = CONSOLE_FORMAT if _console_supports_icons() else CONSOLE_FORMAT.replace(ICON_FORMAT, '')
     logger.add(
         sink=sys.stderr,
         level=settings.log_level,
-        format=CONSOLE_FORMAT,
+        format=console_format,
         colorize=True,
         backtrace=True,
         diagnose=False,
@@ -257,6 +282,7 @@ def configure_loguru() -> None:
     """Set up logging for the whole application."""
     logger.remove()
     logger.configure(patcher=_patch_record)
+    _set_level_icons()
     _add_console_sink()
     log_file_path = _add_file_sink()
     _intercept_stdlib_logging()

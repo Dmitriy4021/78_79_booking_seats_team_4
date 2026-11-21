@@ -11,6 +11,7 @@ from core.logging import log_context
 from schemas.error import CustomError
 
 REQUEST_LOG_MESSAGE = '{method} {path} -> {status_code} ({duration_ms:.1f} ms)'
+REQUEST_ERROR_LOG_MESSAGE = REQUEST_LOG_MESSAGE + ': {error_message}'
 
 UNEXPECTED_ERROR_MESSAGE = 'Internal server error'
 UNEXPECTED_ERROR_LOG_MESSAGE = 'Unexpected error: {method} {path}'
@@ -50,12 +51,14 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                 body = CustomError(code=status_code, message=UNEXPECTED_ERROR_MESSAGE)
                 response = JSONResponse(status_code=status_code, content=body.model_dump())
 
+            error_message = getattr(request.state, 'error_message', None)  # Set by the exception handlers
             logger.log(
                 level_for_status(response.status_code),
-                REQUEST_LOG_MESSAGE,
+                REQUEST_LOG_MESSAGE if error_message is None else REQUEST_ERROR_LOG_MESSAGE,
                 method=request.method,
                 path=path,
                 status_code=response.status_code,
                 duration_ms=(time.perf_counter() - started_at) * 1000,
+                error_message=error_message,
             )
         return response
