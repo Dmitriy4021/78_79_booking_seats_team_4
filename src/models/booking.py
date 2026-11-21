@@ -1,7 +1,9 @@
-from datetime import date
+import datetime as dt
 
 from sqlalchemy import (
+    CheckConstraint,
     Date,
+    DateTime,
     Enum,
     ForeignKey,
     Index,
@@ -12,7 +14,9 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.base_model import Base
+from core.constants import REMINDER_DISABLED
 from core.enums import BookingStatus
+from core.settings import settings
 from models.cafe import Cafe
 from models.table import Table
 from models.time_slot import TimeSlot
@@ -23,6 +27,10 @@ class Booking(Base):
     """Booking model."""
 
     __table_args__ = (
+        CheckConstraint(
+            sqltext=f'remind_before_minutes >= {REMINDER_DISABLED}',
+            name='remind_before_minutes_non_negative',
+        ),
         Index('ix_bookings_user_id_booking_date', 'user_id', 'booking_date'),
         Index('ix_bookings_cafe_id', 'cafe_id'),
     )
@@ -37,10 +45,20 @@ class Booking(Base):
     )
     guest_number: Mapped[int] = mapped_column(Integer, nullable=False)
     note: Mapped[str | None] = mapped_column(String(), nullable=True)
-    booking_date: Mapped[date] = mapped_column(Date, nullable=False)
+    booking_date: Mapped[dt.date] = mapped_column(Date, nullable=False)
     status: Mapped[BookingStatus] = mapped_column(
         Enum(BookingStatus, name='booking_status'),
         nullable=False,
+    )
+    remind_before_minutes: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=lambda: settings.reminder_default_minutes,
+        server_default='60',
+    )
+    reminder_sent_at: Mapped[dt.datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
     )
     tables_slots: Mapped[list['BookingTableSlot']] = relationship(
         back_populates='booking',

@@ -121,8 +121,6 @@ services:
       - -A
       - tasks.celery_app:celery_app
       - worker
-      - -Q
-      - high_priority,default
       - --loglevel=info
       - --pool=threads
       - --concurrency=${CELERY_PROCESS_MAX_NUM:-4}

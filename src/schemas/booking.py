@@ -4,8 +4,9 @@ from typing import Annotated
 from pydantic import AfterValidator, ConfigDict, Field, PositiveInt, ValidationInfo, field_validator
 from pydantic.json_schema import SkipJsonSchema
 
-from core.constants import BOOKING_TIMEZONE, MIN_BOOKING_TABLE_SLOTS
+from core.constants import BOOKING_TIMEZONE, MIN_BOOKING_TABLE_SLOTS, REMINDER_DISABLED
 from core.enums import BookingStatus
+from core.settings import settings
 from schemas.base import BaseSchema
 from schemas.cafe import CafeShortInfo
 from schemas.table import TableShortInfo
@@ -64,6 +65,15 @@ def validate_tables_slots(tables_slots: list[BookingTableSlot]) -> list[BookingT
     return tables_slots
 
 
+RemindBeforeMinutes = Annotated[
+    int,
+    Field(
+        ge=REMINDER_DISABLED,
+        le=settings.reminder_max_minutes,
+        description='How many minutes before the start to remind the booking owner (0 - do not remind).',
+    ),
+]
+
 BookingTableSlots = Annotated[
     list[BookingTableSlot], Field(min_length=MIN_BOOKING_TABLE_SLOTS), AfterValidator(validate_tables_slots)
 ]
@@ -80,6 +90,9 @@ class BookingCreate(BaseSchema):
     ]
     guest_number: PositiveInt
     note: str | None = None
+    remind_before_minutes: RemindBeforeMinutes = Field(
+        default_factory=lambda: settings.reminder_default_minutes,
+    )
 
 
 class BookingUpdate(BaseSchema):
@@ -96,9 +109,17 @@ class BookingUpdate(BaseSchema):
     note: str | SkipJsonSchema[None] = Field(default_factory=lambda: None)
     status: BookingStatus | SkipJsonSchema[None] = Field(default_factory=lambda: None)
     is_active: bool | SkipJsonSchema[None] = Field(default_factory=lambda: None)
+    remind_before_minutes: RemindBeforeMinutes | SkipJsonSchema[None] = Field(default_factory=lambda: None)
 
     @field_validator(
-        'tables_slots', 'booking_date', 'guest_number', 'note', 'status', 'is_active', mode='before'
+        'tables_slots',
+        'booking_date',
+        'guest_number',
+        'note',
+        'status',
+        'is_active',
+        'remind_before_minutes',
+        mode='before',
     )
     @classmethod
     def reject_null_fields(cls, booking_field_value: object, validation_info: ValidationInfo) -> object:
@@ -125,6 +146,7 @@ class BookingInfo(BaseSchema):
     cafe: CafeShortInfo
     user: UserShortInfo
     tables_slots: list[BookingTableSlotShortInfo]
+    remind_before_minutes: int
     is_active: bool
     created_at: dt.datetime
     updated_at: dt.datetime

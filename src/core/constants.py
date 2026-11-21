@@ -39,6 +39,21 @@ MEDIA_ALLOWED_FORMATS = frozenset({'JPEG', 'PNG'})  # other formats are optional
 MEDIA_JPEG_QUALITY = 85  # 1-95
 
 # Redis databases
-REDIS_CACHE_DB = 0  # Cache
-REDIS_CELERY_DB = 1  # Celery broker
-REDIS_CELERY_RESULTS_DB = 2  # Celery results
+REDIS_CACHE_DB = 0  # Cache # TODO: Cache is not implemented yet (should we even bother with it?)
+REDIS_CELERY_DB = 1  # Celery broker # TODO: no, it's rabbitmq now
+REDIS_CELERY_RESULTS_DB = 2  # Celery results # TODO: currently celery does not have a result backend.
+
+# Notifications
+REMINDER_DISABLED = 0  # a special value for ``remind_before_minutes`` field that switches the reminder off
+REMINDER_BATCH_SIZE = 500  # how many reminders one periodic sweep may enqueue at once
+REMINDER_CHECK_INTERVAL = 60  # how often Celery beat looks for due reminders, in seconds
+NOTIFICATION_RETRY_BACKOFF_MAX = 600  # the longest pause between e-mail retries, in seconds
+SMTP_TIMEOUT = 15  # timeout of SMTP network operations, in seconds
+
+# Celery task names (shared by the API, which queues tasks, and the workers)
+TASK_NOTIFY_BOOKING_EVENT = 'notifications.notify_booking_event'  # tells managers about a booking event
+TASK_SEND_BOOKING_REMINDER = 'notifications.send_booking_reminder'  # reminds the owner of one booking
+TASK_DISPATCH_DUE_REMINDERS = 'notifications.dispatch_due_reminders'  # periodic: finds due reminders
+
+# Time units
+MINUTES_IN_DAY = 24 * 60

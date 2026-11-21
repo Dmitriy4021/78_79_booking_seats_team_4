@@ -24,6 +24,8 @@ from services.booking.validators import (
     validate_table_booking_overlap,
     validate_user_booking_overlap,
 )
+from services.notifications.changes import BookingSnapshot
+from services.notifications.dispatcher import notify_booking_changed, notify_booking_created
 from services.validators import get_object_or_error
 
 BOOKING_NOT_FOUND_ERROR = 'Booking not found.'
@@ -189,6 +191,7 @@ class BookingService:
 
         booking_id = booking_info.id
         logger.info(BOOKING_CREATED_LOG_MESSAGE, booking_id)
+        await notify_booking_created(booking_id=booking_id, actor=current_user)
 
         return booking_info
 
@@ -303,6 +306,7 @@ class BookingService:
                     exclude_booking_id=booking.id,
                 )
 
+            snapshot_before = BookingSnapshot.from_booking(booking)
             await self._crud.update_booking(
                 booking=booking,
                 booking_in=booking_in,
@@ -312,7 +316,10 @@ class BookingService:
                 booking_id=booking.id,
                 session=self._session,
             )
+            if booking_with_details is None:
+                raise UnprocessableError(BOOKING_UPDATE_ERROR)
             booking_info = BookingInfo.model_validate(booking_with_details)
+            snapshot_after = BookingSnapshot.from_booking(booking_with_details)
 
             await self._session.commit()
         except SQLAlchemyError as database_error:
@@ -324,6 +331,12 @@ class BookingService:
             raise
 
         logger.info(BOOKING_UPDATED_LOG_MESSAGE, booking_id)
+        await notify_booking_changed(
+            booking_id=booking_id,
+            actor=current_user,
+            before=snapshot_before,
+            after=snapshot_after,
+        )
 
         return booking_info
 

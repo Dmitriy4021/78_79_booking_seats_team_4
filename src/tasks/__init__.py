@@ -1,1 +1,1 @@
-"""Celery app: reminders, notifications."""
+"""Celery app: Notifications & reminders."""

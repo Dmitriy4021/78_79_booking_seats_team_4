@@ -18,6 +18,13 @@ services:
       rabbitmq:
         condition: service_healthy
 
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "8000"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 60s
+
   db:
     image: postgres:17-alpine
     env_file:
@@ -82,14 +89,12 @@ services:
       - -A
       - tasks.celery_app:celery_app
       - worker
-      - -Q
-      - high_priority,default
       - --pool=threads
       - --concurrency=4
       - -l
       - INFO
     depends_on:
-      db:
+      app:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
@@ -108,6 +113,8 @@ services:
       - INFO
       - --schedule=/tmp/celerybeat-schedule
     depends_on:
+      app:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
@@ -127,6 +134,12 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    ports:
+      - "127.0.0.1:8025:8025"
     restart: unless-stopped
 
 volumes:
