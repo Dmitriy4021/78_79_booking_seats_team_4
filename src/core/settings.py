@@ -91,7 +91,7 @@ class Settings(BaseSettings):
     log_backup_count: int = Field(default=5, ge=0)
 
     # First administrator
-    first_admin_username: str = 'admin'
+    first_admin_username: str = 'first_admin'
     first_admin_email: str | None = None
     first_admin_password: str | None = None
 
