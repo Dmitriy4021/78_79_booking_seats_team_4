@@ -1,0 +1,62 @@
+name: postman_tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+jobs:
+  postman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPOSE_FILE: infra/docker-compose.yaml
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        run: uv sync --dev
+
+      - name: Write a throwaway .env for CI
+        run: |
+          cat > infra/.env <<'EOF'
+          POSTGRES_USER=ci
+          POSTGRES_PASSWORD=ci
+          POSTGRES_DB=ci
+          POSTGRES_SERVER=db
+          POSTGRES_PORT=5432
+          REDIS_HOST=redis
+          REDIS_PORT=6379
+          REDIS_PASSWORD=ci
+          RABBITMQ_USER=ci
+          RABBITMQ_PASSWORD=ci
+          RABBITMQ_HOST=rabbitmq
+          RABBITMQ_PORT=5672
+          RABBITMQ_VHOST=/
+          RABBITMQ_DEFAULT_USER=ci
+          RABBITMQ_DEFAULT_PASS=ci
+          SMTP_HOST=
+          FIRST_ADMIN_EMAIL=admin@example.com
+          FIRST_ADMIN_PASSWORD=change-me
+          EOF
+
+      - name: Start the API
+        run: docker compose up -d --build --wait app
+
+      - name: Run Postman collections
+        run: uv run python postman/scripts/run.py
+
+      - name: Show server logs
+        if: failure()
+        run: docker compose logs app
+
+      - name: Stop the API
+        if: always()
+        run: docker compose down -v

@@ -1,4 +1,4 @@
-.PHONY: post-create init sync lint format freeze test
+.PHONY: post-create init sync lint format freeze test postman
 
 # Post-create command: run tool verification, init project, and sync dependencies
 post-create: init sync
@@ -44,3 +44,8 @@ freeze:
 	@echo "# Generated on $$(date)" > /tmp/requirements.txt
 	@uv pip freeze >> /tmp/requirements.txt
 	@echo "✓ Dependencies frozen (log: /tmp/requirements.txt)"
+
+# Run the Postman collections against a running server
+# PSA. This needs ``Node.js`` installed to work
+postman:
+	@uv run python postman/scripts/run.py
