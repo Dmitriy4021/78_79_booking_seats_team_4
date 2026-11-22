@@ -1,7 +1,7 @@
 from typing import Any
 
 from loguru import logger
-from pydantic import ConfigDict, ValidationError
+from pydantic import ConfigDict, ValidationError, field_validator
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -22,6 +22,7 @@ from services.validators import (
 from utils.common import utcnow
 
 # Service constants
+USER_SELF_FORBIDDEN_FIELDS = {'role', 'is_active'}
 USER_UNIQUE_FIELDS = {'email', 'phone', 'tg_id'}
 USER_RULES: dict[str, Any] = {
     UserRole.ADMIN: {'has_access': (UserRole.MANAGER, UserRole.USER), 'forbidden_fields': None},
@@ -51,6 +52,12 @@ class FirstAdminCreate(UserCreate):
     """Registration data of the first administrator: a ``UserCreate`` with the ``ADMIN`` role."""
 
     role: UserRole = UserRole.ADMIN
+
+    @classmethod
+    @field_validator('username', mode='after')
+    def validate_username(cls, username: str) -> str:
+        """Redefine username validation to pass 'admin' and other reserved names."""
+        return username
 
 
 class UserDB(BaseSchema):
@@ -173,7 +180,7 @@ class UserService:
         if db_obj is None:
             db_obj = current_user
             check_forbidden_fields(
-                USER_RULES[current_user.role]['forbidden_fields'],
+                USER_SELF_FORBIDDEN_FIELDS,
                 obj_in.model_dump(exclude_none=True, exclude_unset=True),
             )
         else:
