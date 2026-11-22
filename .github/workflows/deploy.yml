@@ -25,11 +25,18 @@ jobs:
     - name: Install dependens
       run: uv sync --dev
 
-    - name: check code stile
+    - name: Check code stile
       run: uv run ruff check src/
 
     - name: Check code formatting
       run: uv run ruff format --check src/
+
+    - name: Check code with mypy
+      run: uv run mypy --strict src/
+
+    - name: Check code with tests
+      run: uv run pytest
+
 
   build_and_push_to_docker_hub:
     name: Push Docker image to DockerHub

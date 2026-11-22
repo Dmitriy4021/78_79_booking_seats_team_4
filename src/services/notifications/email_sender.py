@@ -39,6 +39,8 @@ def build_message(recipients: Sequence[str], email: RenderedEmail) -> EmailMessa
 def send_email(recipients: Sequence[str], email: RenderedEmail) -> None:
     """Send one message over a fresh SMTP connection; errors are left to the Celery task."""
     message = build_message(recipients, email)
+
+    connection: smtplib.SMTP
     if settings.smtp_security == 'ssl':
         connection = smtplib.SMTP_SSL(
             settings.smtp_host,
