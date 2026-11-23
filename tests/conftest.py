@@ -10,8 +10,6 @@ import pytest
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from tests.typings import LoginAs
-
 os.environ.setdefault('POSTGRES_USER', 'test')
 os.environ.setdefault('POSTGRES_PASSWORD', 'test')
 os.environ.setdefault('POSTGRES_DB', 'test')
@@ -19,6 +17,7 @@ os.environ['LOG_DIR'] = tempfile.mkdtemp(prefix='test-logs-')
 
 from core.enums import UserRole
 from models.user import User
+from tests.typings import LoginAs
 
 
 def make_user(role: UserRole, user_id: int = 1) -> User:
