@@ -24,3 +24,12 @@ jobs:
 
       - name: Test style
         run: python -m ruff check ./src ./tests
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install project dependencies
+        run: uv sync --dev
+
+      - name: Check types with mypy
+        run: uv run mypy --strict src/
