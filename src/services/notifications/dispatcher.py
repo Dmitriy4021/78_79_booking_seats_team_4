@@ -15,13 +15,6 @@ from tasks.celery_app import celery_app
 if TYPE_CHECKING:
     from models.user import User
 
-PUBLISH_RETRY_POLICY = {
-    'max_retries': 2,
-    'interval_start': 0,
-    'interval_step': 0.2,
-    'interval_max': 1,
-}
-
 DISABLED_LOG_MESSAGE = 'E-mail is not configured, booking id={} ({}) is not announced'
 ENQUEUED_LOG_MESSAGE = 'Queued notification about booking id={} ({})'
 ENQUEUE_FAILED_LOG_MESSAGE = 'Could not queue notification about booking id={} ({}): the booking is saved'
@@ -61,8 +54,7 @@ async def _enqueue(
             celery_app.send_task,
             TASK_NOTIFY_BOOKING_EVENT,
             args=[booking_id, event.value, list(changed_fields), actor.username],
-            retry=True,
-            retry_policy=PUBLISH_RETRY_POLICY,
+            retry=False,
         )
     except Exception:
         logger.exception(ENQUEUE_FAILED_LOG_MESSAGE, booking_id, event)

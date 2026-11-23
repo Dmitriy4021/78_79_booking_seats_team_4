@@ -77,7 +77,7 @@ class Settings(BaseSettings):
     """Connection security: ``starttls`` (usually port 587), ``ssl`` (usually 465) or ``none``."""
 
     # Notification & Reminders settings
-    notification_max_retries: int = Field(default=5, ge=0)
+    notification_max_retries: int = Field(default=10, ge=0)
     """How many times a failed e-mail delivery is retried."""
     reminder_default_minutes: int = Field(default=60, ge=0)
     """Default reminder lead time in minutes (``0`` means no reminder)."""

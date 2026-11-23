@@ -25,7 +25,7 @@ celery_app.conf.update(
     task_reject_on_worker_lost=True,
     worker_prefetch_multiplier=1,
     broker_connection_retry_on_startup=True,
-    broker_connection_timeout=5,
+    broker_connection_timeout=2,
     # Flower Events
     worker_send_task_events=True,
     task_send_sent_event=True,
