@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from typing import Any
 from uuid import UUID
 
@@ -92,7 +93,7 @@ def check_user_rights(
         check_forbidden_fields(rules[current_user.role].get('forbidden_fields'), data)
 
 
-def check_forbidden_fields(forbidden_fields: tuple[str, ...] | None, data: dict[str, Any]) -> None:
+def check_forbidden_fields(forbidden_fields: Collection[str] | None, data: dict[str, Any]) -> None:
     """Check forbidden field in data exists."""
     if not forbidden_fields:
         return
