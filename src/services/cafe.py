@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.enums import UserRole
 from crud.cafe import cafe_crud
 from crud.user import user_crud
-from exceptions import NotFoundError
+from exceptions import ForbiddenError, NotFoundError
 from models.cafe import Cafe
 from models.user import User
 from schemas.cafe import CafeCreate, CafeUpdate
@@ -35,16 +35,21 @@ class CafeService:
         show_active: bool | None = None,
     ) -> list[Cafe]:
         """Get all cafes."""
-        is_active = get_active_filter(
-            role=current_user.role,
-            show_active=show_active,
-        )
-
-        if current_user.role == UserRole.MANAGER:
+        if current_user.role == UserRole.MANAGER and show_active is False:
             return await self._crud.get_by_manager(
                 manager_id=current_user.id,
                 session=self._session,
-                is_active=is_active,
+                is_active=False,
+            )
+
+        is_active: bool | None
+
+        if current_user.role == UserRole.MANAGER:
+            is_active = True
+        else:
+            is_active = get_active_filter(
+                role=current_user.role,
+                show_active=show_active,
             )
 
         return await self._crud.get_multi(
@@ -110,7 +115,8 @@ class CafeService:
         if cafe is None:
             raise NotFoundError(f'Cafe with ID {cafe_id} not found.')
 
-        await check_cafe_manager(cafe_id, current_user, self._session)
+        if current_user.role == UserRole.MANAGER and not cafe.is_active:
+            await check_cafe_manager(cafe_id, current_user, self._session)
 
         return cafe
 
@@ -131,6 +137,13 @@ class CafeService:
             raise NotFoundError(f'Cafe with ID {cafe_id} not found.')
 
         await check_cafe_manager(cafe_id, current_user, self._session)
+
+        if (
+            current_user.role == UserRole.MANAGER
+            and 'is_active' in cafe_in.model_fields_set
+            and cafe_in.is_active != cafe.is_active
+        ):
+            raise ForbiddenError('Managers cannot change cafe activity status.')
 
         try:
             managers = None
