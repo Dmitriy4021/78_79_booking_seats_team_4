@@ -61,7 +61,10 @@ async def create_new_cafe(
     current_user: CurrentStaffUser,
 ) -> Cafe:
     """Create a cafe."""
-    return await service.create_cafe(cafe_in)
+    return await service.create_cafe(
+        cafe_in=cafe_in,
+        current_user=current_user,
+    )
 
 
 @router.get(

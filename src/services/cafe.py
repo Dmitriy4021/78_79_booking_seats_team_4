@@ -55,16 +55,25 @@ class CafeService:
     async def create_cafe(
         self,
         cafe_in: CafeCreate,
+        current_user: User,
     ) -> Cafe:
         """Create a cafe."""
         try:
+            manager_ids = list(cafe_in.managers_id or [])
+
+            if (
+                current_user.role == UserRole.MANAGER
+                and current_user.id not in manager_ids
+            ):
+                manager_ids.append(current_user.id)
+
             managers = await self._user_crud.get_by_ids(
-                cafe_in.managers_id,
+                manager_ids,
                 self._session,
             )
             validate_cafe_managers(
                 managers,
-                cafe_in.managers_id,
+                manager_ids,
             )
             await self._media_service.ensure_exists(cafe_in.photo_id)
             cafe = await self._crud.create_with_managers(
