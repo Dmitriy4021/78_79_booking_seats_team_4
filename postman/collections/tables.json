@@ -1,0 +1,2310 @@
+{
+  "info": {
+    "_postman_id": "623e1a57-8db5-4205-a9fb-0e53641a2032",
+    "name": "New Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53352033",
+    "_collection_link": "https://go.postman.co/collection/53352033-623e1a57-8db5-4205-a9fb-0e53641a2032?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Cafe Tables Tests",
+      "item": [
+        {
+          "name": "PATCH",
+          "item": [
+            {
+              "name": "Обновление информации о столе в кафе по его ID - Админ",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Данные стола успешно обновлены', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Данные стола соответствуют запросу', function() {\r\n    const request = JSON.parse(pm.request.body.raw);\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.description).to.equal(request.description);\r\n    pm.expect(response.seat_number).to.equal(request.seat_number);\r\n    pm.expect(response.is_active).to.equal(request.is_active);\r\n});\r\n\r\npm.test('ID стола не изменился', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(\r\n        Number(pm.environment.get('table_id'))\r\n    );\r\n});\r\n\r\npm.test('Время обновления изменилось', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.updated_at).to.not.equal(response.created_at);\r\n});\r\n\r\npm.test('Время создания не изменилось', function() {\r\n    const createdAt = pm.environment.get('table_created_at');\r\n\r\n    pm.expect(\r\n        createdAt,\r\n        'Не удалось получить исходное время создания стола'\r\n    ).to.not.be.undefined;\r\n\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.equal(createdAt);\r\n});\r\n\r\npm.test('Кафе стола не изменилось', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(1);\r\n});\r\n"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const url = pm.collectionVariables.get('baseUrl') +\r\n    '/cafes/' + pm.environment.get('cafe_id') +\r\n    '/tables/' + pm.environment.get('table_id');\r\n\r\nconst response = await pm.sendRequest({\r\n    url: url,\r\n    method: 'GET',\r\n    header: {\r\n        Authorization: 'Bearer ' + pm.environment.get('admin_token')\r\n    }\r\n});\r\n\r\nif (response.code !== 200) {\r\n    pm.environment.unset('table_created_at');\r\n    console.warn('Не удалось получить стол для проверки времени. Код: ' + response.code);\r\n} else {\r\n    const table = response.json();\r\n    pm.environment.set('table_created_at', table.created_at);\r\n}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"UpdatedTestSeat11\",\n  \"seat_number\": 10,\n  \"is_active\": false\n}\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Обновление информации о столе в кафе по его ID. Только для администраторов и менеджеров."
+              },
+              "response": []
+            },
+            {
+              "name": "Обновление информации о столе в кафе по его ID - BedRequest",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Данные стола успешно обновлены', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Данные стола соответствуют запросу', function() {\r\n    const request = JSON.parse(pm.request.body.raw);\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.description).to.equal(request.description);\r\n    pm.expect(response.seat_number).to.equal(request.seat_number);\r\n    pm.expect(response.is_active).to.equal(request.is_active);\r\n});\r\n\r\npm.test('ID стола не изменился', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(\r\n        Number(pm.environment.get('table_id'))\r\n    );\r\n});\r\n\r\npm.test('Время обновления изменилось', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.updated_at).to.not.equal(response.created_at);\r\n});\r\n\r\npm.test('Время создания не изменилось', function() {\r\n    const createdAt = pm.environment.get('table_created_at');\r\n\r\n    pm.expect(\r\n        createdAt,\r\n        'Не удалось получить исходное время создания стола'\r\n    ).to.not.be.undefined;\r\n\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.equal(createdAt);\r\n});\r\n\r\npm.test('Кафе стола не изменилось', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(1);\r\n});\r\n"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const url = pm.collectionVariables.get('baseUrl') +\r\n    '/cafes/' + pm.environment.get('cafe_id') +\r\n    '/tables/' + pm.environment.get('table_id');\r\n\r\nconst response = await pm.sendRequest({\r\n    url: url,\r\n    method: 'GET',\r\n    header: {\r\n        Authorization: 'Bearer ' + pm.environment.get('admin_token')\r\n    }\r\n});\r\n\r\nif (response.code !== 200) {\r\n    pm.environment.unset('table_created_at');\r\n    console.warn('Не удалось получить стол для проверки времени. Код: ' + response.code);\r\n} else {\r\n    const table = response.json();\r\n    pm.environment.set('table_created_at', table.created_at);\r\n}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"UpdatedTestSeat11\",\n  \"seat_number\": 10,\n  \"is_active\": false\n}\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Обновление информации о столе в кафе по его ID. Только для администраторов и менеджеров."
+              },
+              "response": []
+            },
+            {
+              "name": "Обновление информации о столе в кафе по его ID - Not Validate",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Данные стола успешно обновлены', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Данные стола соответствуют запросу', function() {\r\n    const request = JSON.parse(pm.request.body.raw);\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.description).to.equal(request.description);\r\n    pm.expect(response.seat_number).to.equal(request.seat_number);\r\n    pm.expect(response.is_active).to.equal(request.is_active);\r\n});\r\n\r\npm.test('ID стола не изменился', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(\r\n        Number(pm.environment.get('table_id'))\r\n    );\r\n});\r\n\r\npm.test('Время обновления изменилось', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.updated_at).to.not.equal(response.created_at);\r\n});\r\n\r\npm.test('Время создания не изменилось', function() {\r\n    const createdAt = pm.environment.get('table_created_at');\r\n\r\n    pm.expect(\r\n        createdAt,\r\n        'Не удалось получить исходное время создания стола'\r\n    ).to.not.be.undefined;\r\n\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.equal(createdAt);\r\n});\r\n\r\npm.test('Кафе стола не изменилось', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(1);\r\n});\r\n"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const url = pm.collectionVariables.get('baseUrl') +\r\n    '/cafes/' + pm.environment.get('cafe_id') +\r\n    '/tables/' + pm.environment.get('table_id');\r\n\r\nconst response = await pm.sendRequest({\r\n    url: url,\r\n    method: 'GET',\r\n    header: {\r\n        Authorization: 'Bearer ' + pm.environment.get('admin_token')\r\n    }\r\n});\r\n\r\nif (response.code !== 200) {\r\n    pm.environment.unset('table_created_at');\r\n    console.warn('Не удалось получить стол для проверки времени. Код: ' + response.code);\r\n} else {\r\n    const table = response.json();\r\n    pm.environment.set('table_created_at', table.created_at);\r\n}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"UpdatedTestSeat11\",\n  \"seat_number\": 10,\n  \"is_active\": false\n}\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Обновление информации о столе в кафе по его ID. Только для администраторов и менеджеров."
+              },
+              "response": []
+            },
+            {
+              "name": "Обновление информации о столе в кафе по его ID - Manager",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Данные стола успешно обновлены', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Данные стола соответствуют запросу', function() {\r\n    const request = JSON.parse(pm.request.body.raw);\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.description).to.equal(request.description);\r\n    pm.expect(response.seat_number).to.equal(request.seat_number);\r\n    pm.expect(response.is_active).to.equal(request.is_active);\r\n});\r\n\r\npm.test('ID стола не изменился', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(\r\n        Number(pm.environment.get('table_id'))\r\n    );\r\n});\r\n\r\npm.test('Время обновления изменилось', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.updated_at).to.not.equal(response.created_at);\r\n});\r\n\r\npm.test('Время создания не изменилось', function() {\r\n    const createdAt = pm.environment.get('table_created_at');\r\n\r\n    pm.expect(\r\n        createdAt,\r\n        'Не удалось получить исходное время создания стола'\r\n    ).to.not.be.undefined;\r\n\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.equal(createdAt);\r\n});\r\n\r\npm.test('Кафе стола не изменилось', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(1);\r\n});\r\n"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const url = pm.collectionVariables.get('baseUrl') +\r\n    '/cafes/' + pm.environment.get('cafe_id') +\r\n    '/tables/' + pm.environment.get('table_id');\r\n\r\nconst response = await pm.sendRequest({\r\n    url: url,\r\n    method: 'GET',\r\n    header: {\r\n        Authorization: 'Bearer ' + pm.environment.get('manager_token')\r\n    }\r\n});\r\n\r\nif (response.code !== 200) {\r\n    pm.environment.unset('table_created_at');\r\n    console.warn('Не удалось получить стол для проверки времени. Код: ' + response.code);\r\n} else {\r\n    const table = response.json();\r\n    pm.environment.set('table_created_at', table.created_at);\r\n}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"UpdatedTestSeat11\",\n  \"seat_number\": 10,\n  \"is_active\": false\n}\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Обновление информации о столе в кафе по его ID. Только для администраторов и менеджеров."
+              },
+              "response": []
+            },
+            {
+              "name": "Обновление информации о столе в кафе по его ID - User",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Пользователю запрещено обновлять стол', function() {\r\n    pm.response.to.have.status(403);\r\n});\r\n\r\npm.test('Ответ содержит корректную структуру ошибки', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('code');\r\n    pm.expect(response.code).to.be.a('number');\r\n\r\n    pm.expect(response).to.have.property('message');\r\n    pm.expect(response.message).to.be.a('string');\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{user_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"UpdatedTestSeat1\",\n  \"seat_number\": 10,\n  \"is_active\": false\n}\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Обновление информации о столе в кафе по его ID. Только для администраторов и менеджеров."
+              },
+              "response": []
+            },
+            {
+              "name": "Обновление информации о столе в кафе по несуществующему ID",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "else if (pm.response.code === 404) {\r\n    pm.test('Несуществующий стол возвращает 404', function() {\r\n        pm.response.to.have.status(404);\r\n    });\r\n}\r\n\r\npm.variables.set(\r\n    'table_id',\r\n    pm.environment.get('table_id')\r\n);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set('table_id', '999999');"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"UpdatedTestSeat1\",\n  \"seat_number\": 10,\n  \"is_active\": false\n}\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Обновление информации о столе в кафе по его ID. Только для администраторов и менеджеров."
+              },
+              "response": []
+            },
+            {
+              "name": "Обновление информации о столе в кафе по его ID - Anonimus",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Запрос без авторизации возвращает 401', function() {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\npm.test('Ответ содержит корректную структуру ошибки', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('code');\r\n    pm.expect(response.code).to.be.a('number');\r\n\r\n    pm.expect(response).to.have.property('message');\r\n    pm.expect(response.message).to.be.a('string');\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"UpdatedTestSeat1\",\n  \"seat_number\": 10,\n  \"is_active\": false\n}\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Обновление информации о столе в кафе по его ID. Только для администраторов и менеджеров."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "POST",
+          "item": [
+            {
+              "name": "Новый стол в кафе - Admin 201",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Стол успешно создан', function() {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Данные созданного стола совпадают с отправленными', function() {\r\n    const request = JSON.parse(pm.request.body.raw);\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.description).to.equal(request.description);\r\n    pm.expect(response.seat_number).to.equal(request.seat_number);\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\nconst response = pm.response.json();\r\n\r\npm.environment.set('table_id', response.id);\r\n\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Стол создан в указанном кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n        Number(pm.environment.get('cafe_id'))\r\n    );\r\n});\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"seat_number\": 5,\n  \"description\": \"TestSeat3\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}"
+                    }
+                  ]
+                },
+                "description": "Создает новое стола кафе. Только для администраторов и менеджеров."
+              },
+              "response": []
+            },
+            {
+              "name": "Новый стол в кафе - Manager 201",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Стол успешно создан', function() {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Данные созданного стола совпадают с отправленными', function() {\r\n    const request = JSON.parse(pm.request.body.raw);\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.description).to.equal(request.description);\r\n    pm.expect(response.seat_number).to.equal(request.seat_number);\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\nconst response = pm.response.json();\r\n\r\npm.environment.set('table_id', response.id);\r\n\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Стол создан в указанном кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n        Number(pm.environment.get('cafe_id'))\r\n    );\r\n});\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"seat_number\": 5,\n  \"description\": \"TestSeat3\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}"
+                    }
+                  ]
+                },
+                "description": "Создает новое стола кафе. Только для администраторов и менеджеров."
+              },
+              "response": []
+            },
+            {
+              "name": "Новый стол в кафе - User 403",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Стол успешно создан', function() {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Данные созданного стола совпадают с отправленными', function() {\r\n    const request = JSON.parse(pm.request.body.raw);\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.description).to.equal(request.description);\r\n    pm.expect(response.seat_number).to.equal(request.seat_number);\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\nconst response = pm.response.json();\r\n\r\npm.environment.set('table_id', response.id);\r\n\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Стол создан в указанном кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n        Number(pm.environment.get('cafe_id'))\r\n    );\r\n});\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"seat_number\": 5,\n  \"description\": \"TestSeat3\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}"
+                    }
+                  ]
+                },
+                "description": "Создает новое стола кафе. Только для администраторов и менеджеров."
+              },
+              "response": []
+            },
+            {
+              "name": "Новый стол в кафе - Validate 422",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Стол успешно создан', function() {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Данные созданного стола совпадают с отправленными', function() {\r\n    const request = JSON.parse(pm.request.body.raw);\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.description).to.equal(request.description);\r\n    pm.expect(response.seat_number).to.equal(request.seat_number);\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\nconst response = pm.response.json();\r\n\r\npm.environment.set('table_id', response.id);\r\n\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Стол создан в указанном кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n        Number(pm.environment.get('cafe_id'))\r\n    );\r\n});\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"seat_number\": 5,\n  \"description\": \"TestSeat3\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}"
+                    }
+                  ]
+                },
+                "description": "Создает новое стола кафе. Только для администраторов и менеджеров."
+              },
+              "response": []
+            },
+            {
+              "name": "Новый стол в кафе - BedRequest 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Стол успешно создан', function() {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Данные созданного стола совпадают с отправленными', function() {\r\n    const request = JSON.parse(pm.request.body.raw);\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.description).to.equal(request.description);\r\n    pm.expect(response.seat_number).to.equal(request.seat_number);\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\nconst response = pm.response.json();\r\n\r\npm.environment.set('table_id', response.id);\r\n\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Стол создан в указанном кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n        Number(pm.environment.get('cafe_id'))\r\n    );\r\n});\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"seat_number\": 5,\n  \"description\": \"TestSeat3\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}"
+                    }
+                  ]
+                },
+                "description": "Создает новое стола кафе. Только для администраторов и менеджеров."
+              },
+              "response": []
+            },
+            {
+              "name": "Новый стол в кафе - Cafe Not Found 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Несуществующее кафе возвращает 404', function() {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test('Ответ содержит корректную структуру ошибки', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('code');\r\n    pm.expect(response.code).to.be.a('number');\r\n\r\n    pm.expect(response).to.have.property('message');\r\n    pm.expect(response.message).to.be.a('string');\r\n});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set('cafe_id', '999999');"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"seat_number\": 5,\n  \"description\": \"TestSeat3\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}"
+                    }
+                  ]
+                },
+                "description": "Создает новое стола кафе. Только для администраторов и менеджеров."
+              },
+              "response": []
+            },
+            {
+              "name": "Новый стол в кафе - Anonimus 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Стол успешно создан', function() {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Данные созданного стола совпадают с отправленными', function() {\r\n    const request = JSON.parse(pm.request.body.raw);\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.description).to.equal(request.description);\r\n    pm.expect(response.seat_number).to.equal(request.seat_number);\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\nconst response = pm.response.json();\r\n\r\npm.environment.set('table_id', response.id);\r\n\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Стол создан в указанном кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n        Number(pm.environment.get('cafe_id'))\r\n    );\r\n});\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"seat_number\": 5,\n  \"description\": \"TestSeat3\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}"
+                    }
+                  ]
+                },
+                "description": "Создает новое стола кафе. Только для администраторов и менеджеров."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "GET ID",
+          "item": [
+            {
+              "name": "Информация о столе в кафе по его ID - Admin Active 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Сервер вернул статус 200', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\npm.test('Получен стол с корректным ID', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(Number(pm.environment.get('table_id')));\r\n});\r\n\r\npm.test('Стол относится к указанному кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n    Number(pm.environment.get('cafe_id'))\r\n});\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Даты имеют корректный формат ISO 8601', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n\r\n    pm.expect(response.updated_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n});\r\n\r\n// pm.test('Стол активен', function() {\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n\r\n// pm.test('Активный стол доступен пользователю', function() {\r\n//     pm.response.to.have.status(200);\r\n\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.id).to.equal(\r\n//         Number(pm.environment.get('table_id'))\r\n//     );\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Получение информации о столе в кафе по его ID. Для администраторов и менеджеров - все столы, для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Информация о столе в кафе по его ID - Not found table 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Сервер вернул статус 200', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\npm.test('Получен стол с корректным ID', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(Number(pm.environment.get('table_id')));\r\n});\r\n\r\npm.test('Стол относится к указанному кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n    Number(pm.environment.get('cafe_id'))\r\n});\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Даты имеют корректный формат ISO 8601', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n\r\n    pm.expect(response.updated_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n});\r\n\r\n// pm.test('Стол активен', function() {\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n\r\n// pm.test('Активный стол доступен пользователю', function() {\r\n//     pm.response.to.have.status(200);\r\n\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.id).to.equal(\r\n//         Number(pm.environment.get('table_id'))\r\n//     );\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Получение информации о столе в кафе по его ID. Для администраторов и менеджеров - все столы, для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Информация о столе в кафе по его ID -  Forbidden  403",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"'403 — ошибка Запрещено (требует уточнения)\", function(){\r\n    pm.expect(true).to.be.true;\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{user_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Получение информации о столе в кафе по его ID. Для администраторов и менеджеров - все столы, для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Информация о столе в кафе по его ID -  BedRequest 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"'403 — ошибка Запрещено (требует уточнения)\", function(){\r\n    pm.expect(true).to.be.true;\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Получение информации о столе в кафе по его ID. Для администраторов и менеджеров - все столы, для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Информация о столе в кафе по его ID - Validation Error 422",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Сервер вернул статус 200', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\npm.test('Получен стол с корректным ID', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(Number(pm.environment.get('table_id')));\r\n});\r\n\r\npm.test('Стол относится к указанному кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n    Number(pm.environment.get('cafe_id'))\r\n});\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Даты имеют корректный формат ISO 8601', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n\r\n    pm.expect(response.updated_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n});\r\n\r\n// pm.test('Стол активен', function() {\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n\r\n// pm.test('Активный стол доступен пользователю', function() {\r\n//     pm.response.to.have.status(200);\r\n\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.id).to.equal(\r\n//         Number(pm.environment.get('table_id'))\r\n//     );\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Получение информации о столе в кафе по его ID. Для администраторов и менеджеров - все столы, для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Информация о столе в кафе по его ID - Admin Not Active 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Сервер вернул статус 200', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\npm.test('Получен стол с корректным ID', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(Number(pm.environment.get('table_id')));\r\n});\r\n\r\npm.test('Стол относится к указанному кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n    Number(pm.environment.get('cafe_id'))\r\n});\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Даты имеют корректный формат ISO 8601', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n\r\n    pm.expect(response.updated_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n});\r\n\r\n// pm.test('Стол активен', function() {\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n\r\n// pm.test('Активный стол доступен пользователю', function() {\r\n//     pm.response.to.have.status(200);\r\n\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.id).to.equal(\r\n//         Number(pm.environment.get('table_id'))\r\n//     );\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Получение информации о столе в кафе по его ID. Для администраторов и менеджеров - все столы, для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Информация о столе в кафе по его ID - Manager Not Active 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Сервер вернул статус 200', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\npm.test('Получен стол с корректным ID', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(Number(pm.environment.get('table_id')));\r\n});\r\n\r\npm.test('Стол относится к указанному кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n    Number(pm.environment.get('cafe_id'))\r\n});\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Даты имеют корректный формат ISO 8601', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n\r\n    pm.expect(response.updated_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n});\r\n\r\n// pm.test('Стол активен', function() {\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n\r\n// pm.test('Активный стол доступен пользователю', function() {\r\n//     pm.response.to.have.status(200);\r\n\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.id).to.equal(\r\n//         Number(pm.environment.get('table_id'))\r\n//     );\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Получение информации о столе в кафе по его ID. Для администраторов и менеджеров - все столы, для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Информация о столе в кафе по его ID - Manager Active 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Сервер вернул статус 200', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\npm.test('Получен стол с корректным ID', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(Number(pm.environment.get('table_id')));\r\n});\r\n\r\npm.test('Стол относится к указанному кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n    Number(pm.environment.get('cafe_id'))\r\n});\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Даты имеют корректный формат ISO 8601', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n\r\n    pm.expect(response.updated_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n});\r\n\r\n// pm.test('Стол активен', function() {\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n\r\n// pm.test('Активный стол доступен пользователю', function() {\r\n//     pm.response.to.have.status(200);\r\n\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.id).to.equal(\r\n//         Number(pm.environment.get('table_id'))\r\n//     );\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Получение информации о столе в кафе по его ID. Для администраторов и менеджеров - все столы, для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Информация о столе в кафе по его ID - User Active 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Сервер вернул статус 200', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\npm.test('Получен стол с корректным ID', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(Number(pm.environment.get('table_id')));\r\n});\r\n\r\npm.test('Стол относится к указанному кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n    Number(pm.environment.get('cafe_id'))\r\n});\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Даты имеют корректный формат ISO 8601', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n\r\n    pm.expect(response.updated_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n});\r\n\r\n// pm.test('Стол активен', function() {\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n\r\n// pm.test('Активный стол доступен пользователю', function() {\r\n//     pm.response.to.have.status(200);\r\n\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.id).to.equal(\r\n//         Number(pm.environment.get('table_id'))\r\n//     );\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Получение информации о столе в кафе по его ID. Для администраторов и менеджеров - все столы, для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Информация о столе в кафе по его ID - User Not Active 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Сервер вернул статус 200', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\npm.test('Получен стол с корректным ID', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(Number(pm.environment.get('table_id')));\r\n});\r\n\r\npm.test('Стол относится к указанному кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n    Number(pm.environment.get('cafe_id'))\r\n});\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Даты имеют корректный формат ISO 8601', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n\r\n    pm.expect(response.updated_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n});\r\n\r\n// pm.test('Стол активен', function() {\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n\r\n// pm.test('Активный стол доступен пользователю', function() {\r\n//     pm.response.to.have.status(200);\r\n\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.id).to.equal(\r\n//         Number(pm.environment.get('table_id'))\r\n//     );\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Получение информации о столе в кафе по его ID. Для администраторов и менеджеров - все столы, для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Информация о столе в кафе по его ID - Ananimous Active 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Сервер вернул статус 200', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\npm.test('Получен стол с корректным ID', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(Number(pm.environment.get('table_id')));\r\n});\r\n\r\npm.test('Стол относится к указанному кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n    Number(pm.environment.get('cafe_id'))\r\n});\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Даты имеют корректный формат ISO 8601', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n\r\n    pm.expect(response.updated_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n});\r\n\r\n// pm.test('Стол активен', function() {\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n\r\n// pm.test('Активный стол доступен пользователю', function() {\r\n//     pm.response.to.have.status(200);\r\n\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.id).to.equal(\r\n//         Number(pm.environment.get('table_id'))\r\n//     );\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Получение информации о столе в кафе по его ID. Для администраторов и менеджеров - все столы, для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Информация о столе в кафе по его ID - Ananimous Not Active 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Сервер вернул статус 200', function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('Ответ содержит обязательные поля', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property('id');\r\n    pm.expect(response).to.have.property('description');\r\n    pm.expect(response).to.have.property('seat_number');\r\n    pm.expect(response).to.have.property('cafe');\r\n    pm.expect(response).to.have.property('is_active');\r\n    pm.expect(response).to.have.property('created_at');\r\n    pm.expect(response).to.have.property('updated_at');\r\n});\r\n\r\npm.test('Ответ содержит данные кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe).to.have.property('id');\r\n    pm.expect(response.cafe).to.have.property('name');\r\n    pm.expect(response.cafe).to.have.property('address');\r\n});\r\n\r\npm.test('Получен стол с корректным ID', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.equal(Number(pm.environment.get('table_id')));\r\n});\r\n\r\npm.test('Стол относится к указанному кафе', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.cafe.id).to.equal(\r\n    Number(pm.environment.get('cafe_id'))\r\n});\r\n\r\npm.test('Поля имеют корректные типы данных', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.id).to.be.a('number');\r\n    pm.expect(response.description).to.be.a('string');\r\n    pm.expect(response.seat_number).to.be.a('number');\r\n    pm.expect(response.is_active).to.be.a('boolean');\r\n    pm.expect(response.created_at).to.be.a('string');\r\n    pm.expect(response.updated_at).to.be.a('string');\r\n});\r\n\r\npm.test('Даты имеют корректный формат ISO 8601', function() {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.created_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n\r\n    pm.expect(response.updated_at).to.match(\r\n        /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/\r\n    );\r\n});\r\n\r\n// pm.test('Стол активен', function() {\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n\r\n// pm.test('Активный стол доступен пользователю', function() {\r\n//     pm.response.to.have.status(200);\r\n\r\n//     const response = pm.response.json();\r\n\r\n//     pm.expect(response.id).to.equal(\r\n//         Number(pm.environment.get('table_id'))\r\n//     );\r\n//     pm.expect(response.is_active).to.equal(true);\r\n// });\r\n"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables/:table_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables",
+                    ":table_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "{{cafe_id}}",
+                      "description": "ID кафе"
+                    },
+                    {
+                      "key": "table_id",
+                      "value": "{{table_id}}",
+                      "description": "ID стола"
+                    }
+                  ]
+                },
+                "description": "Получение информации о столе в кафе по его ID. Для администраторов и менеджеров - все столы, для пользователей - только активные."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "GET",
+          "item": [
+            {
+              "name": "Список столов в кафе Admin Active 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе Not Found Cafe 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе Not Validation Error Cafe 422",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе Not Validation Error ShowActive 422",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе Admin Not Active 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе Admin All Tables 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе  Manager Not Active 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе Manager Active 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе Manager All Tables 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе User Active 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе User All Tables 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе User Not Active 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе Ananimous Active 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе Ananimous Not Active 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            },
+            {
+              "name": "Список столов в кафе Ananimous All Tables 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Статус ответа — 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Ответ является списком\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Каждый стол имеет необходимые поля\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach((table) => {\r\n        pm.expect(table).to.have.property(\"id\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"description\").that.is.a(\"string\");\r\n        pm.expect(table).to.have.property(\"seat_number\").that.is.a(\"number\");\r\n        pm.expect(table).to.have.property(\"is_active\").that.is.a(\"boolean\");\r\n        pm.expect(table).to.have.property(\"cafe\").that.is.an(\"object\");\r\n        pm.expect(table.cafe).to.have.property(\"id\").that.is.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Доступность столов соответствует роли и параметру\", function() {\r\n    const response = pm.response.json();\r\n    const role = pm.environment.get(\"current_user_role\");\r\n    const showActive = pm.request.url.query.get(\"show_active\");\r\n\r\n    pm.expect(role).to.be.oneOf([\"ADMIN\", \"MANAGER\", \"USER\"]);\r\n\r\n    response.forEach(table => {\r\n        if (role === \"USER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"true\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        } else if (showActive === \"false\") {\r\n            pm.expect(table.is_active).to.equal(false);\r\n        } else if (role === \"MANAGER\") {\r\n            pm.expect(table.is_active).to.equal(true);\r\n        }\r\n    });\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/:cafe_id/tables?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ":cafe_id",
+                    "tables"
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "cafe_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Получение списка доступных для бронирования столов в кафе. Для администраторов и менеджеров - все столы (с возможностью выбора), для пользователей - только активные."
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
