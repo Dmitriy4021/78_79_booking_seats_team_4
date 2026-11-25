@@ -116,7 +116,8 @@ class CafeService:
             raise NotFoundError(f'Cafe with ID {cafe_id} not found.')
 
         if current_user.role == UserRole.MANAGER and not cafe.is_active:
-            await check_cafe_manager(cafe_id, current_user, self._session)
+            if current_user not in cafe.managers:
+                raise NotFoundError(f'Cafe with ID {cafe_id} not found.')
 
         return cafe
 

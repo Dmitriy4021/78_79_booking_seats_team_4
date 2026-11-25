@@ -92,12 +92,10 @@ async def create_time_slot(
         '- `ADMIN` can read active or inactive slots in any cafe.'
     ),
     responses=error_responses({
-        status.HTTP_403_FORBIDDEN: (
-            'A manager requested an inactive cafe or an inactive time slot outside their assignments.'
-        ),
         status.HTTP_404_NOT_FOUND: (
             'Cafe or time slot not found, time slot belongs to another cafe, '
-            'or a USER requested an inactive cafe or time slot.'
+            'or a USER or MANAGER requested an inactive cafe or time slot '
+            'without the required access.'
         ),
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID or time slot ID.',
     }),

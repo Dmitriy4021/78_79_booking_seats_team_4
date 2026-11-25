@@ -86,7 +86,10 @@ class TimeSlotService:
             raise NotFoundError(f'Time slot with ID {time_slot_id} not found.')
 
         if current_user.role == UserRole.MANAGER and (not cafe.is_active or not time_slot.is_active):
-            await check_cafe_manager(cafe_id, current_user, self._session)
+            if not await self._cafe_crud.is_cafe_manager(
+                cafe_id, current_user.id, self._session
+            ):
+                raise NotFoundError(f'Time slot with ID {time_slot_id} not found.')
 
         return time_slot
 

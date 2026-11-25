@@ -78,8 +78,10 @@ async def create_new_cafe(
         '- `ADMIN` can read any cafe, including inactive cafes.'
     ),
     responses=error_responses({
-        status.HTTP_403_FORBIDDEN: 'A manager requested an inactive cafe outside their assignments.',
-        status.HTTP_404_NOT_FOUND: 'Cafe does not exist, or a USER requested an inactive cafe.',
+        status.HTTP_404_NOT_FOUND: (
+            'Cafe does not exist, or a USER or MANAGER requested an inactive cafe '
+            'without the required access.'
+        ),
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID.',
     }),
 )

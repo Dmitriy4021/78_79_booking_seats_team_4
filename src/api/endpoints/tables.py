@@ -90,12 +90,10 @@ async def create_table(
         '- `ADMIN` can read active or inactive tables in any cafe.'
     ),
     responses=error_responses({
-        status.HTTP_403_FORBIDDEN: (
-            'A manager requested an inactive cafe or an inactive table outside their assignments.'
-        ),
         status.HTTP_404_NOT_FOUND: (
             'Cafe or table not found, table belongs to another cafe, '
-            'or a USER requested an inactive cafe or table.'
+            'or a USER or MANAGER requested an inactive cafe or table '
+            'without the required access.'
         ),
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID or table ID.',
     }),

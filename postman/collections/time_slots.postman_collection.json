@@ -1,9 +1,10 @@
 {
   "info": {
-    "_postman_id": "61dd5942-3b2c-4eab-b363-789c8f830613",
+    "_postman_id": "f7ac6861-2c54-439c-b1eb-620c9f3a434e",
     "name": "Cafe seat booking API - Time slots",
     "description": "See `postman/README.md` for instructions.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52070967"
   },
   "item": [
     {
@@ -84,6 +85,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Time slots cafe {{ts_run}}\",\n    \"address\": \"1 Postman Street\",\n    \"phone\": \"+79991234567\",\n    \"managers_id\": [{{manager_id}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/",
               "host": [
@@ -93,15 +103,6 @@
                 "cafes",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"name\": \"Time slots cafe {{ts_run}}\",\n    \"address\": \"1 Postman Street\",\n    \"phone\": \"+79991234567\",\n    \"managers_id\": [{{manager_id}}]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -132,6 +133,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Time slots foreign cafe {{ts_run}}\",\n    \"address\": \"1 Postman Street\",\n    \"phone\": \"+79991234567\",\n    \"managers_id\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/",
               "host": [
@@ -141,15 +151,6 @@
                 "cafes",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"name\": \"Time slots foreign cafe {{ts_run}}\",\n    \"address\": \"1 Postman Street\",\n    \"phone\": \"+79991234567\",\n    \"managers_id\": []\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -180,6 +181,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Time slots inactive cafe {{ts_run}}\",\n    \"address\": \"1 Postman Street\",\n    \"phone\": \"+79991234567\",\n    \"managers_id\": [{{manager_id}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/",
               "host": [
@@ -189,15 +199,6 @@
                 "cafes",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"name\": \"Time slots inactive cafe {{ts_run}}\",\n    \"address\": \"1 Postman Street\",\n    \"phone\": \"+79991234567\",\n    \"managers_id\": [{{manager_id}}]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -228,6 +229,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"20:00\",\n    \"end_time\": \"21:00\",\n    \"description\": \"ts_inactive_slot_id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
               "host": [
@@ -239,15 +249,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"20:00\",\n    \"end_time\": \"21:00\",\n    \"description\": \"ts_inactive_slot_id\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -278,6 +279,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_inactive_slot_id}}",
               "host": [
@@ -289,15 +299,6 @@
                 "time_slots",
                 "{{ts_inactive_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"is_active\": false\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -328,6 +329,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"10:00\",\n    \"end_time\": \"11:00\",\n    \"description\": \"ts_foreign_slot_id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/",
               "host": [
@@ -339,15 +349,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"10:00\",\n    \"end_time\": \"11:00\",\n    \"description\": \"ts_foreign_slot_id\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -378,6 +379,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"20:00\",\n    \"end_time\": \"21:00\",\n    \"description\": \"ts_foreign_inactive_slot_id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/",
               "host": [
@@ -389,15 +399,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"20:00\",\n    \"end_time\": \"21:00\",\n    \"description\": \"ts_foreign_inactive_slot_id\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -428,6 +429,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/{{ts_foreign_inactive_slot_id}}",
               "host": [
@@ -439,15 +449,6 @@
                 "time_slots",
                 "{{ts_foreign_inactive_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"is_active\": false\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -478,6 +479,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"10:00\",\n    \"end_time\": \"11:00\",\n    \"description\": \"ts_inactive_cafe_slot_id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
               "host": [
@@ -489,15 +499,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"10:00\",\n    \"end_time\": \"11:00\",\n    \"description\": \"ts_inactive_cafe_slot_id\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -528,6 +529,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}",
               "host": [
@@ -537,15 +547,6 @@
                 "cafes",
                 "{{ts_inactive_cafe_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"is_active\": false\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -581,6 +582,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"10:00\",\n    \"end_time\": \"11:00\",\n    \"description\": \"Morning\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
               "host": [
@@ -592,15 +602,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"10:00\",\n    \"end_time\": \"11:00\",\n    \"description\": \"Morning\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -631,6 +632,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"11:30\",\n    \"end_time\": \"12:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
               "host": [
@@ -642,15 +652,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"11:30\",\n    \"end_time\": \"12:30\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -679,6 +680,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
               "host": [
@@ -690,15 +700,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -729,6 +730,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
               "host": [
@@ -740,15 +750,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -779,6 +780,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/",
               "host": [
@@ -790,15 +800,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -829,6 +830,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/2147483647/time_slots/",
               "host": [
@@ -840,15 +850,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -879,6 +880,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
               "host": [
@@ -890,15 +900,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -929,6 +930,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
               "host": [
@@ -940,15 +950,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -979,6 +980,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"15:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
               "host": [
@@ -990,15 +1000,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"15:30\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -1029,6 +1030,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
               "host": [
@@ -1040,15 +1050,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:30\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -1079,6 +1080,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"23:30\",\n    \"end_time\": \"00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
               "host": [
@@ -1090,15 +1100,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"23:30\",\n    \"end_time\": \"00:30\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -1129,6 +1130,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
               "host": [
@@ -1140,15 +1150,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"15:00\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -1179,6 +1180,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\",\n    \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
               "host": [
@@ -1190,15 +1200,6 @@
                 "time_slots",
                 ""
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\",\n    \"is_active\": false\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2030,7 +2031,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+                  "pm.test('Status is 403', () => pm.response.to.have.status(404));"
                 ]
               }
             }
@@ -2217,6 +2218,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_slot_id}}",
               "host": [
@@ -2228,15 +2238,6 @@
                 "time_slots",
                 "{{ts_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"description\": \"Breakfast\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2267,6 +2268,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"12:00\",\n    \"end_time\": \"13:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_manager_slot_id}}",
               "host": [
@@ -2278,15 +2288,6 @@
                 "time_slots",
                 "{{ts_manager_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"12:00\",\n    \"end_time\": \"13:00\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2317,6 +2318,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_manager_slot_id}}",
               "host": [
@@ -2328,15 +2338,6 @@
                 "time_slots",
                 "{{ts_manager_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"is_active\": false\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2408,6 +2409,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_manager_slot_id}}",
               "host": [
@@ -2419,15 +2429,6 @@
                 "time_slots",
                 "{{ts_manager_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"is_active\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2499,6 +2500,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"Closed for now\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/{{ts_inactive_cafe_slot_id}}",
               "host": [
@@ -2510,15 +2520,6 @@
                 "time_slots",
                 "{{ts_inactive_cafe_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"description\": \"Closed for now\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2554,6 +2555,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_slot_id}}",
               "host": [
@@ -2565,15 +2575,6 @@
                 "time_slots",
                 "{{ts_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"description\": \"x\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2604,6 +2605,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/{{ts_foreign_slot_id}}",
               "host": [
@@ -2615,15 +2625,6 @@
                 "time_slots",
                 "{{ts_foreign_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"description\": \"x\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2654,6 +2655,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_foreign_slot_id}}",
               "host": [
@@ -2665,15 +2675,6 @@
                 "time_slots",
                 "{{ts_foreign_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"description\": \"x\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2704,6 +2705,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/2147483647",
               "host": [
@@ -2715,15 +2725,6 @@
                 "time_slots",
                 "2147483647"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"description\": \"x\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2754,6 +2755,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"10:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_slot_id}}",
               "host": [
@@ -2765,15 +2775,6 @@
                 "time_slots",
                 "{{ts_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"10:30\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2804,6 +2805,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"end_time\": \"12:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_slot_id}}",
               "host": [
@@ -2815,15 +2825,6 @@
                 "time_slots",
                 "{{ts_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"end_time\": \"12:00\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2854,6 +2855,15 @@
             },
             "method": "PATCH",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_slot_id}}",
               "host": [
@@ -2865,15 +2875,6 @@
                 "time_slots",
                 "{{ts_slot_id}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": null\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
