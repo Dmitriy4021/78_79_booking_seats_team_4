@@ -4,7 +4,7 @@ from typing import Annotated
 from pydantic import AfterValidator, ConfigDict, Field, PositiveInt, ValidationInfo, field_validator
 from pydantic.json_schema import SkipJsonSchema
 
-from core.constants import BOOKING_TIMEZONE, MIN_BOOKING_TABLE_SLOTS, REMINDER_DISABLED
+from core.constants import BOOKING_TIMEZONE, MINUTES_IN_HOUR, MIN_BOOKING_TABLE_SLOTS, REMINDER_DISABLED
 from core.enums import BookingStatus
 from core.settings import settings
 from schemas.base import BaseSchema
@@ -92,6 +92,7 @@ class BookingCreate(BaseSchema):
     note: str | None = None
     remind_before_minutes: RemindBeforeMinutes = Field(
         default_factory=lambda: settings.reminder_default_minutes,
+        examples=[MINUTES_IN_HOUR],
     )
 
 

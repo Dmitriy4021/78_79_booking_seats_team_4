@@ -3,17 +3,20 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.enums import UserRole
+from crud.booking import booking_crud
 from crud.cafe import cafe_crud
 from crud.time_slot import time_slot_crud
-from exceptions import NotFoundError, UnprocessableError
+from exceptions import ConflictError, NotFoundError, UnprocessableError
 from models.time_slot import TimeSlot
 from models.user import User
 from schemas.time_slot import TimeSlotCreate, TimeSlotUpdate
 from schemas.validators import validate_time_slot_interval
+from services.booking.validators import BOOKING_CONFLICT_STATUSES
 from services.filters import get_active_filter
 from services.permissions import check_cafe_manager
 from services.validators import get_object_or_error
 
+TIME_SLOT_HAS_ACTIVE_BOOKINGS_ERROR = 'Cannot change the time of a slot with active or pending bookings.'
 TIME_SLOT_CREATED_LOG_MESSAGE = 'Time slot created: id={}'
 TIME_SLOT_CREATE_FAILED_LOG_MESSAGE = 'Database error while creating a time slot.'
 TIME_SLOT_UPDATED_LOG_MESSAGE = 'Time slot updated: id={}'
@@ -27,6 +30,7 @@ class TimeSlotService:
         self._session = session
         self._crud = time_slot_crud
         self._cafe_crud = cafe_crud
+        self._booking_crud = booking_crud
 
     async def get_time_slots_by_cafe(
         self,
@@ -36,13 +40,14 @@ class TimeSlotService:
     ) -> list[TimeSlot]:
         """Get all time slots of a cafe."""
         cafe_is_active = True if current_user.role == UserRole.USER else None
-        await get_object_or_error(
+        cafe = await get_object_or_error(
             session=self._session,
             crud=self._cafe_crud,
             obj_id=cafe_id,
             is_active=cafe_is_active,
         )
-        await check_cafe_manager(cafe_id, current_user, self._session)
+        if current_user.role == UserRole.MANAGER and (show_active is False or not cafe.is_active):
+            await check_cafe_manager(cafe_id, current_user, self._session)
 
         time_slot_is_active = get_active_filter(
             role=current_user.role,
@@ -63,29 +68,25 @@ class TimeSlotService:
     ) -> TimeSlot:
         """Get a time slot by ID within a cafe."""
         cafe_is_active = True if current_user.role == UserRole.USER else None
-        await get_object_or_error(
+        cafe = await get_object_or_error(
             session=self._session,
             crud=self._cafe_crud,
             obj_id=cafe_id,
             is_active=cafe_is_active,
         )
 
-        await check_cafe_manager(cafe_id, current_user, self._session)
-
-        is_active = get_active_filter(
-            role=current_user.role,
-            show_active=None,
-        )
-
         time_slot = await self._crud.get_by_id_and_cafe(
             time_slot_id=time_slot_id,
             cafe_id=cafe_id,
             session=self._session,
-            is_active=is_active,
+            is_active=True if current_user.role == UserRole.USER else None,
         )
 
         if time_slot is None:
             raise NotFoundError(f'Time slot with ID {time_slot_id} not found.')
+
+        if current_user.role == UserRole.MANAGER and (not cafe.is_active or not time_slot.is_active):
+            await check_cafe_manager(cafe_id, current_user, self._session)
 
         return time_slot
 
@@ -151,6 +152,12 @@ class TimeSlotService:
             raise UnprocessableError(str(exc)) from exc
 
         try:
+            if (start_time, end_time) != (time_slot.start_time, time_slot.end_time):
+                if await self._booking_crud.has_bookings_for_slot(
+                    time_slot_id, BOOKING_CONFLICT_STATUSES, self._session
+                ):
+                    raise ConflictError(TIME_SLOT_HAS_ACTIVE_BOOKINGS_ERROR)
+
             await self._crud.update(time_slot, time_slot_in, self._session)
             await self._session.commit()
         except SQLAlchemyError:

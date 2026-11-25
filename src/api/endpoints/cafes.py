@@ -15,10 +15,10 @@ router = APIRouter(responses=AUTHENTICATED_ROUTER_RESPONSES)
     summary='List visible cafes',
     description=(
         '- `USER` sees all active cafes regardless of `show_active`.\n'
-        '- `MANAGER` sees only assigned cafes, active by default.\n'
-        '- `ADMIN` sees all cafes by default.\n\n'
-        'Managers and administrators can set `show_active=true` for active cafes '
-        'or `false` for inactive cafes.'
+        '- `MANAGER` sees all active cafes when `show_active` is omitted or `true`. '
+        'With `show_active=false`, the list contains only inactive cafes assigned to that manager.\n'
+        '- `ADMIN` sees all cafes by default. Set `show_active=true` for active cafes '
+        'or `show_active=false` for inactive cafes.'
     ),
     responses=error_responses({
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid `show_active` query parameter.',
@@ -44,11 +44,12 @@ async def get_all_cafes(
     summary='Create a cafe and assign managers',
     description=(
         'Only `ADMIN` and `MANAGER` can create a cafe.\n\n'
-        'A manager can create a cafe regardless of existing assignments and is assigned only '
-        'if listed in `managers_id`. Assigned managers must be active users with the `MANAGER` role.'
+        'A manager can create a cafe regardless of existing assignments. The creator is '
+        'automatically added to the supplied `managers_id` list if absent. '
+        'Assigned managers must be active users with the `MANAGER` role.'
     ),
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Error parsing request body.',
+        status.HTTP_400_BAD_REQUEST: 'Request body parsing failed or the referenced image is unavailable.',
         status.HTTP_403_FORBIDDEN: 'Only administrators and managers can create a cafe.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: (
             'Invalid request data, or a manager ID does not belong to an active user with the manager role.'
@@ -73,12 +74,12 @@ async def create_new_cafe(
     summary='Get a cafe by ID',
     description=(
         '- `USER` can read any active cafe.\n'
-        '- `MANAGER` can read assigned cafes, including inactive cafes.\n'
+        '- `MANAGER` can read any active cafe. Access to an inactive cafe requires an assignment.\n'
         '- `ADMIN` can read any cafe, including inactive cafes.'
     ),
     responses=error_responses({
-        status.HTTP_403_FORBIDDEN: 'The manager is not assigned to this cafe.',
-        status.HTTP_404_NOT_FOUND: 'Cafe not found or unavailable to the current user.',
+        status.HTTP_403_FORBIDDEN: 'A manager requested an inactive cafe outside their assignments.',
+        status.HTTP_404_NOT_FOUND: 'Cafe does not exist, or a USER requested an inactive cafe.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID.',
     }),
 )
@@ -100,14 +101,19 @@ async def get_cafe_by_id(
     summary='Partially update a cafe',
     description=(
         'Only `ADMIN` or a `MANAGER` assigned to this cafe can update it, even when the cafe is inactive.\n\n'
-        'Omitted fields keep their values. Set `is_active` to activate or deactivate the cafe.\n\n'
+        'Omitted fields keep their values. Only an `ADMIN` can change `is_active`.\n\n'
+        'Deactivation returns `409` if there are active bookings. '
+        'Otherwise, future bookings with status `BOOKING` are automatically canceled.\n\n'
         'If supplied, `managers_id` replaces the assignments. An empty list clears them. '
         'Assigned managers must be active users with the `MANAGER` role.'
     ),
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Error parsing request body.',
-        status.HTTP_403_FORBIDDEN: 'Only administrators or managers assigned to this cafe can update it.',
+        status.HTTP_400_BAD_REQUEST: 'Request body parsing failed or the referenced image is unavailable.',
+        status.HTTP_403_FORBIDDEN: (
+            'The requester lacks update access to the cafe, or a manager tried to change its activity status.'
+        ),
         status.HTTP_404_NOT_FOUND: 'Cafe not found.',
+        status.HTTP_409_CONFLICT: 'The cafe has bookings with status ACTIVE and is_active=true.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: (
             'Invalid cafe ID or update data. Manager IDs must identify active users with the manager role.'
         ),

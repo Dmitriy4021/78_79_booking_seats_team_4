@@ -10,6 +10,7 @@ from core.constants import (
     NOTIFICATION_RETRY_BACKOFF_MAX,
     TASK_DISPATCH_DUE_REMINDERS,
     TASK_NOTIFY_BOOKING_EVENT,
+    TASK_NOTIFY_USER_DEACTIVATED,
     TASK_SEND_BOOKING_REMINDER,
 )
 from core.enums import BookingNotificationEvent
@@ -64,20 +65,34 @@ def notify_booking_event(
     changed_fields: list[str],
     actor_name: str | None = None,
 ) -> str:
-    """Tell the managers of the cafe about a booking event with one e-mail."""
+    """Send one email to the recipients of a booking event."""
     with log_context():
         if not settings.email_enabled:
             logger.warning(EMAIL_DISABLED_LOG_MESSAGE, TASK_NOTIFY_BOOKING_EVENT)
             return 'disabled'
 
         email = asyncio.run(
-            service.prepare_staff_email(
+            service.prepare_booking_event_email(
                 booking_id,
                 BookingNotificationEvent(event),
                 changed_fields,
                 actor_name=actor_name,
             )
         )
+        if email is None:
+            return 'skipped'
+        return 'sent' if _deliver(email) else 'rejected'
+
+
+@celery_app.task(name=TASK_NOTIFY_USER_DEACTIVATED, **RETRY_OPTIONS)
+def notify_user_deactivated(user_id: int, canceled_count: int) -> str:
+    """Tell the user their account was deactivated."""
+    with log_context():
+        if not settings.email_enabled:
+            logger.warning(EMAIL_DISABLED_LOG_MESSAGE, TASK_NOTIFY_USER_DEACTIVATED)
+            return 'disabled'
+
+        email = asyncio.run(service.prepare_user_deactivation_email(user_id, canceled_count))
         if email is None:
             return 'skipped'
         return 'sent' if _deliver(email) else 'rejected'

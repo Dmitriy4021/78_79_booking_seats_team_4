@@ -15,14 +15,19 @@ router = APIRouter(responses=AUTHENTICATED_ROUTER_RESPONSES)
     summary='List visible tables in a cafe',
     description=(
         '- `USER` sees only active tables in an active cafe regardless of `show_active`.\n'
-        '- `MANAGER` can list tables in assigned cafes, active tables by default.\n'
-        '- `ADMIN` sees all tables in any cafe by default.\n\n'
-        'Managers and administrators can list tables in inactive cafes and use `show_active` '
-        'to select active (`true`) or inactive (`false`) tables.'
+        '- `MANAGER` can view active and inactive tables in assigned cafes, whether the cafe is active '
+        'or inactive. In other active cafes, only active tables are accessible. '
+        'Tables in other inactive cafes are inaccessible. '
+        'The list returns active tables by default or with `show_active=true`. '
+        'Use `show_active=false` to list inactive tables in an assigned cafe.\n'
+        '- `ADMIN` sees all tables in any cafe by default. Set `show_active=true` for active tables '
+        'or `show_active=false` for inactive tables.'
     ),
     responses=error_responses({
-        status.HTTP_403_FORBIDDEN: 'The manager is not assigned to this cafe.',
-        status.HTTP_404_NOT_FOUND: 'Cafe not found or unavailable to the current user.',
+        status.HTTP_403_FORBIDDEN: (
+            'A manager requested an inactive cafe or inactive tables outside their assignments.'
+        ),
+        status.HTTP_404_NOT_FOUND: 'Cafe does not exist, or a USER requested an inactive cafe.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID or `show_active` query parameter.',
     }),
 )
@@ -79,13 +84,19 @@ async def create_table(
     description=(
         'The table must belong to the cafe in the path.\n\n'
         '- `USER` can read only active tables in active cafes.\n'
-        '- `MANAGER` can read active and inactive tables in assigned cafes, '
-        'even when the cafe is inactive.\n'
+        '- `MANAGER` can view active and inactive tables in assigned cafes, whether the cafe is active '
+        'or inactive. In other active cafes, only active tables are accessible. '
+        'Tables in other inactive cafes are inaccessible.\n'
         '- `ADMIN` can read active or inactive tables in any cafe.'
     ),
     responses=error_responses({
-        status.HTTP_403_FORBIDDEN: 'The manager is not assigned to this cafe.',
-        status.HTTP_404_NOT_FOUND: 'Cafe or table not found or unavailable to the current user.',
+        status.HTTP_403_FORBIDDEN: (
+            'A manager requested an inactive cafe or an inactive table outside their assignments.'
+        ),
+        status.HTTP_404_NOT_FOUND: (
+            'Cafe or table not found, table belongs to another cafe, '
+            'or a USER requested an inactive cafe or table.'
+        ),
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID or table ID.',
     }),
 )

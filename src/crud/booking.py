@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.sql.elements import ColumnElement
 
-from core.constants import BOOKING_TIMEZONE_NAME, REMINDER_DISABLED
+from core.constants import BOOKING_TIMEZONE, BOOKING_TIMEZONE_NAME, REMINDER_DISABLED
 from core.enums import BookingStatus
 from crud.base import CRUDBase
 from models.booking import Booking, BookingTableSlot
@@ -191,6 +191,78 @@ class CRUDBooking(CRUDBase[Booking]):
         """
         tables_query = select(Table.id).where(Table.id.in_(table_ids)).order_by(Table.id).with_for_update()
         await session.execute(tables_query)
+
+    async def has_active_bookings(
+        self,
+        session: AsyncSession,
+        user_id: int | None = None,
+        cafe_id: int | None = None,
+    ) -> bool:
+        """Check for an active booking with status ACTIVE today or later."""
+        today = dt.datetime.now(BOOKING_TIMEZONE).date()
+        scope = Booking.user_id == user_id if user_id is not None else Booking.cafe_id == cafe_id
+        active_bookings = select(Booking.id).where(
+            scope,
+            Booking.is_active.is_(True),
+            Booking.status == BookingStatus.ACTIVE,
+            Booking.booking_date >= today,
+        )
+        return bool(await session.scalar(select(active_bookings.exists())))
+
+    async def has_bookings_for_slot(
+        self, time_slot_id: int, booking_statuses: tuple[BookingStatus, ...], session: AsyncSession
+    ) -> bool:
+        """Check for active bookings linked to the slot today or later."""
+        today = dt.datetime.now(BOOKING_TIMEZONE).date()
+        bookings = (
+            select(Booking.id)
+            .join(Booking.tables_slots)
+            .where(
+                BookingTableSlot.slot_id == time_slot_id,
+                BookingTableSlot.is_active.is_(True),
+                Booking.is_active.is_(True),
+                Booking.status.in_(booking_statuses),
+                Booking.booking_date >= today,
+            )
+        )
+        return bool(await session.scalar(select(bookings.exists())))
+
+    async def cancel_future_bookings(
+        self,
+        session: AsyncSession,
+        user_id: int | None = None,
+        cafe_id: int | None = None,
+        *,
+        now: dt.datetime,
+    ) -> list[int]:
+        """Cancel unstarted BOOKING records for the user or cafe and return their IDs."""
+        scope = Booking.user_id == user_id if user_id is not None else Booking.cafe_id == cafe_id
+        first_slot_start = (
+            select(func.min(TimeSlot.start_time))
+            .select_from(BookingTableSlot)
+            .join(BookingTableSlot.slot)
+            .where(BookingTableSlot.booking_id == Booking.id, BookingTableSlot.is_active.is_(True))
+            .correlate(Booking)
+            .scalar_subquery()
+        )
+        start_at = func.timezone(
+            BOOKING_TIMEZONE_NAME,
+            Booking.booking_date + first_slot_start,
+            type_=DateTime(timezone=True),
+        )
+        statement = (
+            update(Booking)
+            .where(
+                scope,
+                Booking.is_active.is_(True),
+                Booking.status == BookingStatus.BOOKING,
+                Booking.booking_date >= now.date(),
+                start_at > now,
+            )
+            .values(status=BookingStatus.CANCELED, updated_at=utcnow())
+            .returning(Booking.id)
+        )
+        return list(await session.scalars(statement))
 
     async def create_booking(
         self,

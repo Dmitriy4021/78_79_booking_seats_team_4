@@ -2,17 +2,19 @@ from loguru import logger
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.enums import UserRole
+from core.enums import BookingNotificationEvent, UserRole
 from crud.cafe import cafe_crud
 from crud.user import user_crud
-from exceptions import NotFoundError
+from exceptions import ForbiddenError, NotFoundError
 from models.cafe import Cafe
 from models.user import User
 from schemas.cafe import CafeCreate, CafeUpdate
+from services.booking.service import BookingService
 from services.filters import get_active_filter
 from services.media.service import MediaService
+from services.notifications.dispatcher import notify_canceled_bookings
 from services.permissions import check_cafe_manager
-from services.validators import validate_cafe_managers
+from services.validators import is_deactivation_transition, validate_cafe_managers
 
 CAFE_CREATED_LOG_MESSAGE = 'Cafe created: id={}'
 CAFE_CREATE_FAILED_LOG_MESSAGE = 'Database error while creating a cafe.'
@@ -28,6 +30,7 @@ class CafeService:
         self._crud = cafe_crud
         self._user_crud = user_crud
         self._media_service = MediaService(session)
+        self._booking_service = BookingService(session)
 
     async def get_all_cafes(
         self,
@@ -35,16 +38,21 @@ class CafeService:
         show_active: bool | None = None,
     ) -> list[Cafe]:
         """Get all cafes."""
-        is_active = get_active_filter(
-            role=current_user.role,
-            show_active=show_active,
-        )
-
-        if current_user.role == UserRole.MANAGER:
+        if current_user.role == UserRole.MANAGER and show_active is False:
             return await self._crud.get_by_manager(
                 manager_id=current_user.id,
                 session=self._session,
-                is_active=is_active,
+                is_active=False,
+            )
+
+        is_active: bool | None
+
+        if current_user.role == UserRole.MANAGER:
+            is_active = True
+        else:
+            is_active = get_active_filter(
+                role=current_user.role,
+                show_active=show_active,
             )
 
         return await self._crud.get_multi(
@@ -61,10 +69,7 @@ class CafeService:
         try:
             manager_ids = list(cafe_in.managers_id or [])
 
-            if (
-                current_user.role == UserRole.MANAGER
-                and current_user.id not in manager_ids
-            ):
+            if current_user.role == UserRole.MANAGER and current_user.id not in manager_ids:
                 manager_ids.append(current_user.id)
 
             managers = await self._user_crud.get_by_ids(
@@ -110,7 +115,8 @@ class CafeService:
         if cafe is None:
             raise NotFoundError(f'Cafe with ID {cafe_id} not found.')
 
-        await check_cafe_manager(cafe_id, current_user, self._session)
+        if current_user.role == UserRole.MANAGER and not cafe.is_active:
+            await check_cafe_manager(cafe_id, current_user, self._session)
 
         return cafe
 
@@ -132,6 +138,14 @@ class CafeService:
 
         await check_cafe_manager(cafe_id, current_user, self._session)
 
+        if (
+            current_user.role == UserRole.MANAGER
+            and 'is_active' in cafe_in.model_fields_set
+            and cafe_in.is_active != cafe.is_active
+        ):
+            raise ForbiddenError('Managers cannot change cafe activity status.')
+
+        canceled_ids: list[int] = []
         try:
             managers = None
             if 'managers_id' in cafe_in.model_fields_set:
@@ -146,6 +160,11 @@ class CafeService:
                 )
             if 'photo_id' in cafe_in.model_fields_set:
                 await self._media_service.ensure_exists(cafe_in.photo_id)
+            if is_deactivation_transition(
+                current_is_active=cafe.is_active, requested_is_active=cafe_in.is_active
+            ):
+                canceled_ids = await self._booking_service.cancel_future_bookings(cafe_id=cafe.id)
+
             await self._crud.update_with_managers(
                 cafe,
                 cafe_in,
@@ -162,5 +181,11 @@ class CafeService:
             raise
 
         logger.info(CAFE_UPDATED_LOG_MESSAGE, cafe.id)
+        if canceled_ids:
+            await notify_canceled_bookings(
+                canceled_ids,
+                actor=current_user,
+                event=BookingNotificationEvent.CANCELED_BY_CAFE_DEACTIVATION,
+            )
 
         return cafe
