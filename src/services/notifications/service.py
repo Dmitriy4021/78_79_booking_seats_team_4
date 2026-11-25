@@ -11,15 +11,18 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from core.constants import BOOKING_TIMEZONE, MINUTES_IN_DAY, REMINDER_BATCH_SIZE, REMINDER_DISABLED
-from core.enums import BookingNotificationEvent
+from core.enums import BookingNotificationEvent, BookingStatus
 from core.settings import settings
 from crud.booking import booking_crud
 from crud.cafe import cafe_crud
+from crud.user import user_crud
 from services.notifications.templates import (
     RenderedEmail,
     booking_start,
+    render_cafe_cancellation,
     render_reminder,
     render_staff_notification,
+    render_user_deactivation,
 )
 
 if TYPE_CHECKING:
@@ -30,6 +33,7 @@ task_session = async_sessionmaker(_engine, expire_on_commit=False)
 
 BOOKING_MISSING_LOG_MESSAGE = 'Notification skipped: booking id={} not found'
 NO_RECIPIENTS_LOG_MESSAGE = 'Nobody to notify about booking id={} ({})'
+BOOKING_NOT_CANCELED_LOG_MESSAGE = 'Notification skipped: booking id={} is no longer canceled'
 STAFF_EMAIL_PREPARED_LOG_MESSAGE = 'Prepared an e-mail to {} manager(s) about booking id={} ({})'
 REMINDER_SKIPPED_LOG_MESSAGE = 'Reminder of booking id={} skipped: the owner has no e-mail or it is not due'
 REMINDER_ALREADY_CLAIMED_LOG_MESSAGE = 'Reminder of booking id={} is not pending (sent, canceled or off)'
@@ -37,6 +41,9 @@ REMINDER_CLAIMED_LOG_MESSAGE = 'Reminder of booking id={} claimed, to {}'
 REMINDER_RELEASED_LOG_MESSAGE = 'Reminder of booking id={} released to be sent again'
 DUE_REMINDERS_LOG_MESSAGE = 'Found {} booking(s) whose reminder is due'
 DUE_REMINDERS_TRUNCATED_LOG_MESSAGE = 'More reminders are due than {} - the rest waits for the next sweep'
+USER_DEACTIVATION_EMAIL_SKIPPED_LOG_MESSAGE = (
+    'Account deactivation notification skipped: user id={} not found or has no email'
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,19 +62,29 @@ def _is_reminder_due(booking: 'Booking', now: dt.datetime) -> bool:
     return start - dt.timedelta(minutes=booking.remind_before_minutes) <= now < start
 
 
-async def prepare_staff_email(
+async def prepare_booking_event_email(
     booking_id: int,
     event: BookingNotificationEvent,
     changed_fields: Sequence[str] = (),
     *,
     actor_name: str | None = None,
 ) -> OutgoingEmail | None:
-    """Prepare one e-mail that tells all managers of the cafe about a booking event."""
+    """Prepare an email for the booking owner or cafe managers, depending on the event."""
     async with task_session() as session:
         booking = await booking_crud.get_with_details(booking_id, session)
         if booking is None:
             logger.warning(BOOKING_MISSING_LOG_MESSAGE, booking_id)
             return None
+
+        if event == BookingNotificationEvent.CANCELED_BY_CAFE_DEACTIVATION:
+            if booking.status != BookingStatus.CANCELED:
+                logger.info(BOOKING_NOT_CANCELED_LOG_MESSAGE, booking_id)
+                return None
+            recipient = booking.user.email
+            if not recipient:
+                logger.info(NO_RECIPIENTS_LOG_MESSAGE, booking_id, event)
+                return None
+            return OutgoingEmail(recipients=(recipient,), content=render_cafe_cancellation(booking))
 
         contacts = await cafe_crud.get_manager_contacts(booking.cafe_id, session)
         if not contacts:
@@ -82,6 +99,16 @@ async def prepare_staff_email(
         )
     logger.info(STAFF_EMAIL_PREPARED_LOG_MESSAGE, len(contacts), booking_id, event)
     return OutgoingEmail(recipients=tuple(contact.email for contact in contacts), content=content)
+
+
+async def prepare_user_deactivation_email(user_id: int, canceled_count: int) -> OutgoingEmail | None:
+    """Load the account with its email after deactivation has committed."""
+    async with task_session() as session:
+        user = await user_crud.get(user_id, session, is_active=None)
+        if user is None or not user.email:
+            logger.info(USER_DEACTIVATION_EMAIL_SKIPPED_LOG_MESSAGE, user_id)
+            return None
+        return OutgoingEmail(recipients=(user.email,), content=render_user_deactivation(canceled_count))
 
 
 async def find_due_reminder_ids(*, now: dt.datetime | None = None) -> list[int]:

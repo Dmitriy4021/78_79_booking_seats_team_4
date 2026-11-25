@@ -10,7 +10,7 @@ from crud.booking import booking_crud
 from crud.cafe import cafe_crud
 from crud.table import table_crud
 from crud.time_slot import time_slot_crud
-from exceptions import BadRequestError, NotFoundError, UnprocessableError
+from exceptions import BadRequestError, ConflictError, NotFoundError, UnprocessableError
 from models.booking import Booking
 from models.user import User
 from schemas.booking import BookingCreate, BookingInfo, BookingTableSlot, BookingUpdate
@@ -28,6 +28,7 @@ from services.notifications.changes import BookingSnapshot
 from services.notifications.dispatcher import notify_booking_changed, notify_booking_created
 from services.validators import get_object_or_error
 
+BOOKING_CANCELLATION_SCOPE_ERROR = 'Provide exactly one of user_id or cafe_id.'
 BOOKING_NOT_FOUND_ERROR = 'Booking not found.'
 TABLE_RESOURCE_NAME = 'Table'
 TIME_SLOT_RESOURCE_NAME = 'Time slot'
@@ -37,6 +38,7 @@ BOOKING_CREATE_FAILED_LOG_MESSAGE = 'Database error while creating a booking.'
 BOOKING_UPDATE_FAILED_LOG_MESSAGE = 'Database error while updating booking: id={}'
 BOOKING_CREATE_ERROR = 'Failed to create the booking.'
 BOOKING_UPDATE_ERROR = 'Failed to update the booking.'
+ACTIVE_BOOKINGS_CONFLICT = 'Deactivation is blocked while there are active bookings.'
 
 
 class BookingService:
@@ -45,6 +47,24 @@ class BookingService:
     def __init__(self, session: AsyncSession) -> None:
         self._session: AsyncSession = session
         self._crud = booking_crud
+
+    async def cancel_future_bookings(
+        self, *, user_id: int | None = None, cafe_id: int | None = None
+    ) -> list[int]:
+        """Cancel future bookings for a user or cafe.
+
+        Pass exactly one of user_id or cafe_id.
+        Raise ConflictError if active bookings exist.
+        """
+        if (user_id is None) == (cafe_id is None):
+            raise ValueError(BOOKING_CANCELLATION_SCOPE_ERROR)
+
+        if await self._crud.has_active_bookings(self._session, user_id=user_id, cafe_id=cafe_id):
+            raise ConflictError(ACTIVE_BOOKINGS_CONFLICT)
+
+        return await self._crud.cancel_future_bookings(
+            self._session, user_id=user_id, cafe_id=cafe_id, now=dt.datetime.now(BOOKING_TIMEZONE)
+        )
 
     async def _get_booking_with_access(
         self,

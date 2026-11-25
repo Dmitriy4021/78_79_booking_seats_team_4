@@ -52,9 +52,11 @@ NOTIFICATION_RETRY_BACKOFF_MAX = 600  # the longest pause between e-mail retries
 SMTP_TIMEOUT = 15  # timeout of SMTP network operations, in seconds
 
 # Celery task names (shared by the API, which queues tasks, and the workers)
-TASK_NOTIFY_BOOKING_EVENT = 'notifications.notify_booking_event'  # tells managers about a booking event
+TASK_NOTIFY_BOOKING_EVENT = 'notifications.notify_booking_event'  # sends booking event notifications
+TASK_NOTIFY_USER_DEACTIVATED = 'notifications.notify_user_deactivated'  # notifies the deactivated user
 TASK_SEND_BOOKING_REMINDER = 'notifications.send_booking_reminder'  # reminds the owner of one booking
 TASK_DISPATCH_DUE_REMINDERS = 'notifications.dispatch_due_reminders'  # periodic: finds due reminders
 
 # Time units
 MINUTES_IN_DAY = 24 * 60
+MINUTES_IN_HOUR = 60

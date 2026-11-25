@@ -45,6 +45,13 @@ class NotFoundError(AppError):
     default_message = 'Not found'
 
 
+class ConflictError(AppError):
+    """409: the requested operation conflicts with the current state."""
+
+    status_code: int = status.HTTP_409_CONFLICT
+    default_message = 'Conflict'
+
+
 class UnprocessableError(AppError):
     """422: the content is valid but could not be processed."""
 

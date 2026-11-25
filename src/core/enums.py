@@ -19,8 +19,9 @@ class BookingStatus(StrEnum):
 
 
 class BookingNotificationEvent(StrEnum):
-    """Booking events that cafe managers are notified about."""
+    """Booking events that trigger email notifications."""
 
     CREATED = 'CREATED'
     UPDATED = 'UPDATED'
     CANCELED = 'CANCELED'
+    CANCELED_BY_CAFE_DEACTIVATION = 'CANCELED_BY_CAFE_DEACTIVATION'

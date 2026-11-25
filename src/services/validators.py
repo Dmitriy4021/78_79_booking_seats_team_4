@@ -114,3 +114,8 @@ def validate_cafe_managers(
     for manager in managers:
         if manager.role != UserRole.MANAGER or not manager.is_active:
             raise UnprocessableError('All cafe managers must have MANAGER role and be active.')
+
+
+def is_deactivation_transition(current_is_active: bool, requested_is_active: bool | None) -> bool:
+    """Return whether is_active changes from True to False."""
+    return current_is_active and requested_is_active is False

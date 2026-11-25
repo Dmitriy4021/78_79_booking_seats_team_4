@@ -60,13 +60,14 @@ async def get_current_user_info(current_user: CurrentUser) -> User:
 @router.patch(
     '/me/',
     summary='Update current user info',
+    description='Update your own profile. Changes to `role` or `is_active` are forbidden.',
     status_code=status.HTTP_200_OK,
     response_model=UserInfo,
     response_model_exclude_none=True,
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Invalid request parameters or duplicate user data.',
+        status.HTTP_400_BAD_REQUEST: 'Error parsing the request body, or duplicate email, phone, or tg_id.',
         status.HTTP_401_UNAUTHORIZED: 'Authentication required.',
-        status.HTTP_403_FORBIDDEN: 'Access or requested change is forbidden.',
+        status.HTTP_403_FORBIDDEN: 'Changes to your own role or activity status are forbidden.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid request data.',
     }),
 )
@@ -97,16 +98,23 @@ async def get_user_info(service: UserServiceDep, current_user: CurrentStaffUser,
 
 @router.patch(
     '/{user_id}/',
-    summary='Update User information by his id. Available only for managers and admins',
+    summary='Partially update a user by ID',
+    description=(
+        'A `MANAGER` can update a `USER` except for the role field. '
+        'An `ADMIN` can update a `USER` or `MANAGER`, including their role.\n\n '
+        'Deactivation returns `409` if there are active bookings. '
+        'Otherwise, future bookings with status `BOOKING` are automatically canceled.'
+    ),
     status_code=status.HTTP_200_OK,
     response_model=UserInfo,
     response_model_exclude_none=True,
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Invalid request parameters or duplicate user data.',
+        status.HTTP_400_BAD_REQUEST: 'Error parsing the request body, or duplicate email, phone, or tg_id.',
         status.HTTP_401_UNAUTHORIZED: 'Authentication required.',
-        status.HTTP_403_FORBIDDEN: 'Access or requested change is forbidden.',
+        status.HTTP_403_FORBIDDEN: 'The requester cannot update the target user or the requested role field.',
         status.HTTP_404_NOT_FOUND: 'User not found.',
-        status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid request data.',
+        status.HTTP_409_CONFLICT: 'The user has bookings with status ACTIVE that prevent deactivation.',
+        status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid user ID or update data.',
     }),
 )
 async def update_user_info(

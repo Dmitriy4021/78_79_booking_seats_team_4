@@ -13,11 +13,14 @@ from exceptions import UnprocessableError
 from models.user import User
 from schemas.base import BaseSchema
 from schemas.user import AuthData, EmailField, PhoneNumber, TokenData, UserCreate, UserUpdate, Username
+from services.booking.service import BookingService
+from services.notifications.dispatcher import notify_canceled_bookings, notify_user_deactivated
 from services.validators import (
     check_duplicate,
     check_forbidden_fields,
     check_user_rights,
     get_object_or_error,
+    is_deactivation_transition,
 )
 from utils.common import utcnow
 
@@ -86,6 +89,7 @@ class UserService:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
         self._crud = user_crud
+        self._booking_service = BookingService(session)
 
     async def create(self, obj_in: UserCreate) -> User:
         """Create new User, hash password and exclude duplicated values with error.
@@ -205,15 +209,27 @@ class UserService:
         if obj_in.password is not None:
             updated_obj.password_hash = get_password_hash(obj_in.password)
 
+        deactivating = is_deactivation_transition(
+            current_is_active=db_obj.is_active, requested_is_active=obj_in.is_active
+        )
+        canceled_ids: list[int] = []
         try:
+            if deactivating:
+                canceled_ids = await self._booking_service.cancel_future_bookings(user_id=db_obj.id)
+
             user = await self._crud.update(db_obj=db_obj, obj_in=updated_obj, session=self._session)
             await self._session.commit()
-            logger.info(USER_SUCCESSFUL_UPDATE_MESSAGE.format(username=user.username))
-            return user
         except SQLAlchemyError:
             await self._session.rollback()
             logger.exception(INTERNAL_DATABASE_ERROR_MESSAGE)
             raise
+
+        logger.info(USER_SUCCESSFUL_UPDATE_MESSAGE.format(username=user.username))
+        if canceled_ids:
+            await notify_canceled_bookings(canceled_ids, actor=current_user)
+        if deactivating and user.email:
+            await notify_user_deactivated(user.id, len(canceled_ids))
+        return user
 
     async def get_by_id(self, current_user: User, user_id: int | None = None) -> User:
         """Check User rights and retrieve User by his id if he exist."""

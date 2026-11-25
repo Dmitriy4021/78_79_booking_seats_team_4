@@ -20,8 +20,10 @@ __all__ = [
     'booking_start',
     'format_date',
     'format_time_range',
+    'render_cafe_cancellation',
     'render_reminder',
     'render_staff_notification',
+    'render_user_deactivation',
 ]
 
 EMAIL_TEMPLATES_DIR = Path(__file__).parent / 'email_templates'
@@ -51,6 +53,15 @@ REMINDER_SUBJECT = 'Reminder: your booking at "{cafe}" on {date} at {time}'
 REMINDER_HEADING = 'Your booking is coming up'
 REMINDER_INTRO = 'Hello, {guest}! This is a reminder about your booking at "{cafe}".'
 REMINDER_OUTRO = 'You can still change or cancel the booking before it starts. See you soon!'
+
+CAFE_CANCELLATION_HEADING = 'Your booking has been canceled'
+CAFE_CANCELLATION_INTRO = (
+    'Your booking at "{cafe}" has been canceled because the cafe is currently unavailable.'
+)
+
+USER_DEACTIVATED_HEADING = 'Your account has been deactivated'
+USER_DEACTIVATION_INTRO = 'As a result, your upcoming bookings have been canceled. Total canceled: {count}.'
+USER_DEACTIVATION_OUTRO = 'We apologize for any inconvenience caused.'
 
 NO_SLOTS_ERROR = 'Booking {} has no active tables and time slots.'
 
@@ -209,6 +220,28 @@ def render_staff_notification(
         time=start_time,
     )
     return RenderedEmail(subject=_single_line(subject), text_body=text_body, html_body=html_body)
+
+
+def render_cafe_cancellation(booking: 'Booking') -> RenderedEmail:
+    """Tell the booking owner why the booking was canceled."""
+    text_body, html_body = _compose(
+        heading=CAFE_CANCELLATION_HEADING,
+        intro=CAFE_CANCELLATION_INTRO.format(cafe=booking.cafe.name),
+        rows=_booking_rows(booking),
+        outro='',
+    )
+    return RenderedEmail(subject=CAFE_CANCELLATION_HEADING, text_body=text_body, html_body=html_body)
+
+
+def render_user_deactivation(canceled_count: int) -> RenderedEmail:
+    """Confirm account deactivation and report any canceled bookings."""
+    text_body, html_body = _compose(
+        heading=USER_DEACTIVATED_HEADING,
+        intro=USER_DEACTIVATION_INTRO.format(count=canceled_count),
+        rows=[],
+        outro=USER_DEACTIVATION_OUTRO,
+    )
+    return RenderedEmail(subject=USER_DEACTIVATED_HEADING, text_body=text_body, html_body=html_body)
 
 
 def render_reminder(booking: 'Booking') -> RenderedEmail:

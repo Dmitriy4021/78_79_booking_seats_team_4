@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from core.enums import UserRole
 from crud.base import CRUDBase
 from models.cafe import Cafe, cafe_managers
 from models.user import User
@@ -144,6 +145,7 @@ class CRUDCafe(CRUDBase[Cafe]):
                 cafe_managers.c.cafe_id == cafe_id,
                 User.is_active.is_(other=True),
                 User.email.is_not(other=None),
+                User.role == UserRole.MANAGER,
             )
             .order_by(User.id)
         )
