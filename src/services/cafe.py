@@ -66,10 +66,7 @@ class CafeService:
         try:
             manager_ids = list(cafe_in.managers_id or [])
 
-            if (
-                current_user.role == UserRole.MANAGER
-                and current_user.id not in manager_ids
-            ):
+            if current_user.role == UserRole.MANAGER and current_user.id not in manager_ids:
                 manager_ids.append(current_user.id)
 
             managers = await self._user_crud.get_by_ids(

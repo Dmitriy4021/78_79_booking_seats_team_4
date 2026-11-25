@@ -42,9 +42,7 @@ class TimeSlotService:
             obj_id=cafe_id,
             is_active=cafe_is_active,
         )
-        if current_user.role == UserRole.MANAGER and (
-            show_active is False or not cafe.is_active
-        ):
+        if current_user.role == UserRole.MANAGER and (show_active is False or not cafe.is_active):
             await check_cafe_manager(cafe_id, current_user, self._session)
 
         time_slot_is_active = get_active_filter(
@@ -83,9 +81,7 @@ class TimeSlotService:
         if time_slot is None:
             raise NotFoundError(f'Time slot with ID {time_slot_id} not found.')
 
-        if current_user.role == UserRole.MANAGER and (
-            not cafe.is_active or not time_slot.is_active
-        ):
+        if current_user.role == UserRole.MANAGER and (not cafe.is_active or not time_slot.is_active):
             await check_cafe_manager(cafe_id, current_user, self._session)
 
         return time_slot
