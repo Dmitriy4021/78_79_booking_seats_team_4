@@ -1,0 +1,2978 @@
+{
+  "info": {
+    "_postman_id": "61dd5942-3b2c-4eab-b363-789c8f830613",
+    "name": "Cafe seat booking API - Time slots",
+    "description": "See `postman/README.md` for instructions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Prepare cafes and slots",
+      "item": [
+        {
+          "name": "Make a run ID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('ts_run', `${Date.now()}_${Math.floor(Math.random() * 1000)}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create cafe (ts_cafe_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));\nif (pm.response.code !== 201) {\n    pm.execution.setNextRequest(null);\n    return;\n}\npm.collectionVariables.set('ts_cafe_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Time slots cafe {{ts_run}}\",\n    \"address\": \"1 Postman Street\",\n    \"phone\": \"+79991234567\",\n    \"managers_id\": [{{manager_id}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create foreign cafe (ts_foreign_cafe_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));\nif (pm.response.code !== 201) {\n    pm.execution.setNextRequest(null);\n    return;\n}\npm.collectionVariables.set('ts_foreign_cafe_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Time slots foreign cafe {{ts_run}}\",\n    \"address\": \"1 Postman Street\",\n    \"phone\": \"+79991234567\",\n    \"managers_id\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create inactive cafe (ts_inactive_cafe_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));\nif (pm.response.code !== 201) {\n    pm.execution.setNextRequest(null);\n    return;\n}\npm.collectionVariables.set('ts_inactive_cafe_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Time slots inactive cafe {{ts_run}}\",\n    \"address\": \"1 Postman Street\",\n    \"phone\": \"+79991234567\",\n    \"managers_id\": [{{manager_id}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a slot (ts_inactive_slot_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));\nif (pm.response.code !== 201) {\n    pm.execution.setNextRequest(null);\n    return;\n}\npm.collectionVariables.set('ts_inactive_slot_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"20:00\",\n    \"end_time\": \"21:00\",\n    \"description\": \"ts_inactive_slot_id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate ts_inactive_slot_id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Slot is inactive', () => pm.expect(pm.response.json().is_active).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_inactive_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_inactive_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a slot (ts_foreign_slot_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));\nif (pm.response.code !== 201) {\n    pm.execution.setNextRequest(null);\n    return;\n}\npm.collectionVariables.set('ts_foreign_slot_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_foreign_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"10:00\",\n    \"end_time\": \"11:00\",\n    \"description\": \"ts_foreign_slot_id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a slot (ts_foreign_inactive_slot_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));\nif (pm.response.code !== 201) {\n    pm.execution.setNextRequest(null);\n    return;\n}\npm.collectionVariables.set('ts_foreign_inactive_slot_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_foreign_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"20:00\",\n    \"end_time\": \"21:00\",\n    \"description\": \"ts_foreign_inactive_slot_id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate ts_foreign_inactive_slot_id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Slot is inactive', () => pm.expect(pm.response.json().is_active).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/{{ts_foreign_inactive_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_foreign_cafe_id}}",
+                "time_slots",
+                "{{ts_foreign_inactive_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a slot (ts_inactive_cafe_slot_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));\nif (pm.response.code !== 201) {\n    pm.execution.setNextRequest(null);\n    return;\n}\npm.collectionVariables.set('ts_inactive_cafe_slot_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_inactive_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"10:00\",\n    \"end_time\": \"11:00\",\n    \"description\": \"ts_inactive_cafe_slot_id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate the inactive cafe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Cafe is inactive', () => pm.expect(pm.response.json().is_active).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_inactive_cafe_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. Create - success (POST /cafes/{cafe_id}/time_slots/)",
+      "item": [
+        {
+          "name": "Admin creates a slot - 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));\nif (pm.response.code !== 201) {\n    pm.execution.setNextRequest(null);\n    return;\n}\npm.collectionVariables.set('ts_slot_id', pm.response.json().id);\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('10:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('11:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_cafe_id')));\n    pm.expect(body.is_active).to.eql(true);\n    pm.expect(body.description).to.eql('Morning');\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"10:00\",\n    \"end_time\": \"11:00\",\n    \"description\": \"Morning\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assigned manager creates a slot - 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));\nif (pm.response.code !== 201) {\n    pm.execution.setNextRequest(null);\n    return;\n}\npm.collectionVariables.set('ts_manager_slot_id', pm.response.json().id);\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('11:30');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('12:30');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_cafe_id')));\n    pm.expect(body.is_active).to.eql(true);\n    pm.expect(body.description).to.eql(null);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"11:30\",\n    \"end_time\": \"12:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Create - rejected (POST /cafes/{cafe_id}/time_slots/)",
+      "item": [
+        {
+          "name": "Without a token - 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Regular user - 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager of another cafe - 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_foreign_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown cafe - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/2147483647/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "2147483647",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inactive cafe as admin - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_inactive_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inactive cafe as its manager - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_inactive_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "30 minutes long - 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"15:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "90 minutes long - 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crosses midnight - 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"23:30\",\n    \"end_time\": \"00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Missing end_time - 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown field - 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\",\n    \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. List (GET /cafes/{cafe_id}/time_slots/)",
+      "item": [
+        {
+          "name": "Admin sees active and inactive slots",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('List has the expected slots', () => {\n    const ids = pm.response.json().map(slot => slot.id);\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_slot_id')));\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_manager_slot_id')));\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_inactive_slot_id')));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin with show_active=false sees only inactive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('List has the expected slots', () => {\n    const ids = pm.response.json().map(slot => slot.id);\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_inactive_slot_id')));\n    pm.expect(ids).to.not.include(Number(pm.collectionVariables.get('ts_slot_id')));\n});\npm.test('Every slot has is_active=false', () => {\n    pm.response.json().forEach(slot => pm.expect(slot.is_active).to.eql(false));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/?show_active=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "show_active",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin lists slots in an inactive cafe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('List has the expected slots', () => {\n    const ids = pm.response.json().map(slot => slot.id);\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_inactive_cafe_slot_id')));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_inactive_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager sees only active slots by default",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('List has the expected slots', () => {\n    const ids = pm.response.json().map(slot => slot.id);\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_slot_id')));\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_manager_slot_id')));\n    pm.expect(ids).to.not.include(Number(pm.collectionVariables.get('ts_inactive_slot_id')));\n});\npm.test('Every slot has is_active=true', () => {\n    pm.response.json().forEach(slot => pm.expect(slot.is_active).to.eql(true));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager with show_active=false sees inactive slots",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('List has the expected slots', () => {\n    const ids = pm.response.json().map(slot => slot.id);\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_inactive_slot_id')));\n    pm.expect(ids).to.not.include(Number(pm.collectionVariables.get('ts_slot_id')));\n});\npm.test('Every slot has is_active=false', () => {\n    pm.response.json().forEach(slot => pm.expect(slot.is_active).to.eql(false));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/?show_active=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "show_active",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager lists slots in their inactive cafe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('List has the expected slots', () => {\n    const ids = pm.response.json().map(slot => slot.id);\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_inactive_cafe_slot_id')));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_inactive_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager sees active slots of another cafe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('List has the expected slots', () => {\n    const ids = pm.response.json().map(slot => slot.id);\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_foreign_slot_id')));\n    pm.expect(ids).to.not.include(Number(pm.collectionVariables.get('ts_foreign_inactive_slot_id')));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_foreign_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager inactive slots of another cafe - 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/?show_active=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_foreign_cafe_id}}",
+                "time_slots",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "show_active",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User sees only active slots",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('List has the expected slots', () => {\n    const ids = pm.response.json().map(slot => slot.id);\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_slot_id')));\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_manager_slot_id')));\n    pm.expect(ids).to.not.include(Number(pm.collectionVariables.get('ts_inactive_slot_id')));\n});\npm.test('Every slot has is_active=true', () => {\n    pm.response.json().forEach(slot => pm.expect(slot.is_active).to.eql(true));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User with show_active=false still sees only active",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('List has the expected slots', () => {\n    const ids = pm.response.json().map(slot => slot.id);\n    pm.expect(ids).to.include(Number(pm.collectionVariables.get('ts_slot_id')));\n    pm.expect(ids).to.not.include(Number(pm.collectionVariables.get('ts_inactive_slot_id')));\n});\npm.test('Every slot has is_active=true', () => {\n    pm.response.json().forEach(slot => pm.expect(slot.is_active).to.eql(true));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/?show_active=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "show_active",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User lists an inactive cafe - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_inactive_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown cafe - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/2147483647/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "2147483647",
+                "time_slots",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid show_active - 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/?show_active=maybe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "show_active",
+                  "value": "maybe"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Get by ID (GET /cafes/{cafe_id}/time_slots/{time_slot_id})",
+      "item": [
+        {
+          "name": "User gets an active slot",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('10:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('11:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_cafe_id')));\n    pm.expect(body.is_active).to.eql(true);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_slot_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User gets an inactive slot - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_inactive_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_inactive_slot_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User gets a slot in an inactive cafe - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/{{ts_inactive_cafe_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_inactive_cafe_id}}",
+                "time_slots",
+                "{{ts_inactive_cafe_slot_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager gets an inactive slot in their cafe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('20:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('21:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_cafe_id')));\n    pm.expect(body.is_active).to.eql(false);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_inactive_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_inactive_slot_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager gets a slot in their inactive cafe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('10:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('11:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_inactive_cafe_id')));\n    pm.expect(body.is_active).to.eql(true);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/{{ts_inactive_cafe_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_inactive_cafe_id}}",
+                "time_slots",
+                "{{ts_inactive_cafe_slot_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager gets an active slot of another cafe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('10:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('11:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_foreign_cafe_id')));\n    pm.expect(body.is_active).to.eql(true);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/{{ts_foreign_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_foreign_cafe_id}}",
+                "time_slots",
+                "{{ts_foreign_slot_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager gets an inactive slot of another cafe - 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/{{ts_foreign_inactive_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_foreign_cafe_id}}",
+                "time_slots",
+                "{{ts_foreign_inactive_slot_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin gets an inactive slot of any cafe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('20:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('21:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_foreign_cafe_id')));\n    pm.expect(body.is_active).to.eql(false);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/{{ts_foreign_inactive_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_foreign_cafe_id}}",
+                "time_slots",
+                "{{ts_foreign_inactive_slot_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Slot under the wrong cafe - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_foreign_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_foreign_slot_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown slot - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/2147483647",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "2147483647"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Update - success (PATCH /cafes/{cafe_id}/time_slots/{time_slot_id})",
+      "item": [
+        {
+          "name": "Admin changes only the description",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('10:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('11:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_cafe_id')));\n    pm.expect(body.is_active).to.eql(true);\n    pm.expect(body.description).to.eql('Breakfast');\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assigned manager moves a slot",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('12:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('13:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_cafe_id')));\n    pm.expect(body.is_active).to.eql(true);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_manager_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_manager_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"12:00\",\n    \"end_time\": \"13:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager deactivates a slot",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('12:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('13:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_cafe_id')));\n    pm.expect(body.is_active).to.eql(false);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_manager_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_manager_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User no longer sees the deactivated slot - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_manager_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_manager_slot_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin reactivates the slot",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('12:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('13:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_cafe_id')));\n    pm.expect(body.is_active).to.eql(true);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_manager_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_manager_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User sees the reactivated slot",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('12:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('13:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_cafe_id')));\n    pm.expect(body.is_active).to.eql(true);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_manager_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_manager_slot_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager updates a slot in their inactive cafe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('10:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('11:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_inactive_cafe_id')));\n    pm.expect(body.is_active).to.eql(true);\n    pm.expect(body.description).to.eql('Closed for now');\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/{{ts_inactive_cafe_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_inactive_cafe_id}}",
+                "time_slots",
+                "{{ts_inactive_cafe_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"Closed for now\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Update - rejected (PATCH /cafes/{cafe_id}/time_slots/{time_slot_id})",
+      "item": [
+        {
+          "name": "Regular user - 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manager of another cafe - 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_foreign_cafe_id}}/time_slots/{{ts_foreign_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_foreign_cafe_id}}",
+                "time_slots",
+                "{{ts_foreign_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Slot under the wrong cafe - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_foreign_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_foreign_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown slot - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/2147483647",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "2147483647"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "New start breaks the hour - 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"10:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "New end breaks the hour - 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"end_time\": \"12:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Null start_time - 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_slot_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rejected updates kept the slot unchanged",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));\npm.test('Response is the time slot', () => {\n    const body = pm.response.json();\n    pm.expect(body).to.have.all.keys('id', 'start_time', 'end_time', 'description', 'cafe', 'is_active', 'created_at', 'updated_at');\n    pm.expect(body.start_time.slice(0, 5)).to.eql('10:00');\n    pm.expect(body.end_time.slice(0, 5)).to.eql('11:00');\n    pm.expect(body.cafe.id).to.eql(Number(pm.collectionVariables.get('ts_cafe_id')));\n    pm.expect(body.is_active).to.eql(true);\n    pm.expect(body.description).to.eql('Breakfast');\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_cafe_id}}/time_slots/{{ts_slot_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_cafe_id}}",
+                "time_slots",
+                "{{ts_slot_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "if (pm.response.code >= 400) {\n    pm.test('Error body has code and message', () => {\n        const body = pm.response.json();\n        pm.expect(body).to.have.all.keys('code', 'message');\n        pm.expect(body.code).to.eql(pm.response.code);\n        pm.expect(body.message).to.be.a('string').and.not.empty;\n    });\n}"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "ts_run",
+      "value": ""
+    },
+    {
+      "key": "ts_cafe_id",
+      "value": ""
+    },
+    {
+      "key": "ts_foreign_cafe_id",
+      "value": ""
+    },
+    {
+      "key": "ts_inactive_cafe_id",
+      "value": ""
+    },
+    {
+      "key": "ts_slot_id",
+      "value": ""
+    },
+    {
+      "key": "ts_manager_slot_id",
+      "value": ""
+    },
+    {
+      "key": "ts_inactive_slot_id",
+      "value": ""
+    },
+    {
+      "key": "ts_foreign_slot_id",
+      "value": ""
+    },
+    {
+      "key": "ts_foreign_inactive_slot_id",
+      "value": ""
+    },
+    {
+      "key": "ts_inactive_cafe_slot_id",
+      "value": ""
+    }
+  ]
+}
