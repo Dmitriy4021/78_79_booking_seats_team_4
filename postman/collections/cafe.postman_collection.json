@@ -1,0 +1,1745 @@
+{
+  "info": {
+    "_postman_id": "631a358b-9042-4bba-b0eb-7c755ef6cf80",
+    "name": "Cafe API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52070967"
+  },
+  "item": [
+    {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "Create cafe for inactive tests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Admin creates cafe for inactive tests\", () => {\n    pm.response.to.have.status(201);\n});\n\nif (pm.response.code === 201) {\n    const cafe = pm.response.json();\n    pm.environment.set(\"inactive_cafe_id\", cafe.id);\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Postman Inactive Test Cafe\",\n    \"address\": \"Test Street 30\",\n    \"phone\": \"+79991234568\",\n    \"description\": \"Inactive cafe for API tests\",\n    \"managers_id\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cafes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate test cafe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Admin successfully deactivates cafe\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Cafe is inactive\", () => {\n    pm.expect(pm.response.json().is_active).to.eql(false);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{inactive_cafe_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{inactive_cafe_id}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assign manager to inactive test cafe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Admin assigns manager to inactive cafe\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Manager is in cafe managers\", () => {\n    const cafe = pm.response.json();\n    const managerId = Number(pm.environment.get(\"manager_id\"));\n\n    pm.expect(cafe.managers.map(manager => manager.id)).to.include(managerId);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"managers_id\": [{{manager_id}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{inactive_cafe_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{inactive_cafe_id}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create cafe without manager for inactive tests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Admin creates cafe without manager\", () => {\n    pm.response.to.have.status(201);\n});\n\nif (pm.response.code === 201) {\n    const cafe = pm.response.json();\n    pm.environment.set(\"other_inactive_cafe_id\", cafe.id);\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Postman Other Inactive Cafe\",\n    \"address\": \"Test Street 70\",\n    \"phone\": \"+79991234570\",\n    \"description\": \"Inactive cafe without manager for API tests\",\n    \"managers_id\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cafes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate cafe without manager",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Admin deactivates cafe without manager\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Cafe is inactive\", () => {\n    pm.expect(pm.response.json().is_active).to.eql(false);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{other_inactive_cafe_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{other_inactive_cafe_id}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Create",
+          "item": [
+            {
+              "name": "Admin creates cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => {\n    pm.response.to.have.status(201);\n});\n\npm.test(\"Cafe is created active without managers\", () => {\n    const cafe = pm.response.json();\n\n    pm.expect(cafe.is_active).to.eql(true);\n    pm.expect(cafe.managers).to.be.an(\"array\").that.is.empty;\n});\n\nif (pm.response.code === 201) {\n    const cafe = pm.response.json();\n    pm.environment.set(\"cafe_id\", cafe.id);\n}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Postman Test Cafe\",\n    \"address\": \"Test Street 10\",\n    \"phone\": \"+79991234567\",\n    \"description\": \"Cafe for API permission tests\",\n    \"managers_id\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Update",
+          "item": [
+            {
+              "name": "Admin updates cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Admin can update cafe\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Description is updated\", () => {\n    pm.expect(pm.response.json().description).to.eql(\"Updated by admin\");\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"description\": \"Updated by admin\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Admin cannot assign user as cafe manager",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 422\", function () {\n    pm.response.to.have.status(422);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"managers_id\": [{{user_id}}]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Admin deactivates cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Admin can deactivate cafe\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Cafe is inactive\", () => {\n    pm.expect(pm.response.json().is_active).to.eql(false);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"is_active\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Admin activates cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Admin can activate cafe\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Cafe is active\", () => {\n    pm.expect(pm.response.json().is_active).to.eql(true);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"is_active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Get list",
+          "item": [
+            {
+              "name": "Admin gets all cafes",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Admin can get cafes list\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Response is an array of cafes\", () => {\n    pm.expect(pm.response.json()).to.be.an(\"array\");\n});\n\npm.test(\"Admin can see active and inactive cafes\", () => {\n    const cafes = pm.response.json();\n\n    const hasActiveCafe = cafes.some(cafe => cafe.is_active === true);\n    const hasInactiveCafe = cafes.some(cafe => cafe.is_active === false);\n\n    pm.expect(hasActiveCafe).to.eql(true);\n    pm.expect(hasInactiveCafe).to.eql(true);\n});\n\npm.test(\"List contains active and inactive test cafes\", () => {\n    const ids = pm.response.json().map(cafe => cafe.id);\n\n    pm.expect(ids).to.include(Number(pm.environment.get(\"cafe_id\")));\n    pm.expect(ids).to.include(Number(pm.environment.get(\"inactive_cafe_id\")));\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Admin gets inactive cafes with show_active false",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Response is an array\", function () {\n    pm.expect(pm.response.json()).to.be.an(\"array\");\n});\n\npm.test(\"Admin sees only inactive cafes\", function () {\n    pm.response.json().forEach(function (cafe) {\n        pm.expect(cafe.is_active).to.eql(false);\n    });\n});\n\npm.test(\"List contains inactive test cafe and not active one\", () => {\n    const ids = pm.response.json().map(cafe => cafe.id);\n\n    pm.expect(ids).to.include(Number(pm.environment.get(\"inactive_cafe_id\")));\n    pm.expect(ids).to.not.include(Number(pm.environment.get(\"cafe_id\")));\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Admin gets active cafes with show_active true",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Response is an array\", function () {\n    pm.expect(pm.response.json()).to.be.an(\"array\");\n});\n\npm.test(\"Admin sees only active cafes\", function () {\n    pm.response.json().forEach(function (cafe) {\n        pm.expect(cafe.is_active).to.eql(true);\n    });\n});\n\npm.test(\"List contains active test cafe and not inactive one\", () => {\n    const ids = pm.response.json().map(cafe => cafe.id);\n\n    pm.expect(ids).to.include(Number(pm.environment.get(\"cafe_id\")));\n    pm.expect(ids).to.not.include(Number(pm.environment.get(\"inactive_cafe_id\")));\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/?show_active=true",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "true"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Get by id",
+          "item": [
+            {
+              "name": "Admin gets active cafe by id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Admin can get active cafe\", function () {\n    const cafe = pm.response.json();\n\n    pm.expect(cafe.id).to.eql(\n        Number(pm.environment.get(\"cafe_id\"))\n    );\n    pm.expect(cafe.is_active).to.eql(true);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Admin gets inactive cafe by id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Admin can get inactive cafe\", function () {\n    const cafe = pm.response.json();\n\n    pm.expect(cafe.id).to.eql(\n        Number(pm.environment.get(\"inactive_cafe_id\"))\n    );\n    pm.expect(cafe.is_active).to.eql(false);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{inactive_cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{inactive_cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Admin cannot get non-existing cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Admin gets 404 for non-existing cafe\", () => {\n    pm.response.to.have.status(404);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/999999/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "999999",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Manager",
+      "item": [
+        {
+          "name": "Create",
+          "item": [
+            {
+              "name": "Manager creates cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Manager can create cafe and is assigned to it\", () => {\n    pm.response.to.have.status(201);\n\n    const cafe = pm.response.json();\n    const managerId = Number(pm.environment.get(\"manager_id\"));\n\n    pm.expect(cafe.managers.map(manager => manager.id)).to.include(managerId);\n});\nif (pm.response.code === 201) {\n    const cafe = pm.response.json();\n    pm.environment.set(\"manager_cafe_id\", cafe.id);\n}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Cafe Created By Manager\",\n    \"address\": \"Test Street 40\",\n    \"phone\": \"+79991234569\",\n    \"description\": \"Cafe created by manager\",\n    \"managers_id\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Update",
+          "item": [
+            {
+              "name": "Manager updates own cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Manager can update assigned cafe\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Description is updated\", () => {\n    pm.expect(pm.response.json().description).to.eql(\"Updated by manager\");\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"description\": \"Updated by manager\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{manager_cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{manager_cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Manager cannot update other cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Manager cannot update cafe not assigned to them\", () => {\n    pm.response.to.have.status(403);\n});\n\npm.test(\"Response contains permission error\", () => {\n    const response = pm.response.json();\n\n    pm.expect(response.code).to.eql(403);\n    pm.expect(response.message).to.eql(\n        \"You are not a manager of this cafe.\"\n    );\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Updated by manager\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Manager cannot deactivate own cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Manager cannot deactivate own cafe\", () => {\n    pm.response.to.have.status(403);\n});\n\npm.test(\"Response contains activity change error\", () => {\n    const response = pm.response.json();\n\n    pm.expect(response.code).to.eql(403);\n    pm.expect(response.message).to.eql(\"Managers cannot change cafe activity status.\");\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"is_active\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{manager_cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{manager_cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Manager cannot activate own inactive cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Manager cannot activate own inactive cafe\", () => {\n    pm.response.to.have.status(403);\n});\n\npm.test(\"Response contains activity change error\", () => {\n    const response = pm.response.json();\n\n    pm.expect(response.code).to.eql(403);\n    pm.expect(response.message).to.eql(\"Managers cannot change cafe activity status.\");\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"is_active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{inactive_cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{inactive_cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Get list",
+          "item": [
+            {
+              "name": "Manager gets active cafes",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Manager can get cafes list\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Manager sees active cafes only\", () => {\n    pm.response.json().forEach(cafe => {\n        pm.expect(cafe.is_active).to.eql(true);\n    });\n});\n\npm.test(\"List contains own and other active cafes\", () => {\n    const ids = pm.response.json().map(cafe => cafe.id);\n\n    pm.expect(ids).to.include(Number(pm.environment.get(\"manager_cafe_id\")));\n    pm.expect(ids).to.include(Number(pm.environment.get(\"cafe_id\")));\n});\n\npm.test(\"List does not contain inactive cafes\", () => {\n    const ids = pm.response.json().map(cafe => cafe.id);\n\n    pm.expect(ids).to.not.include(Number(pm.environment.get(\"inactive_cafe_id\")));\n    pm.expect(ids).to.not.include(Number(pm.environment.get(\"other_inactive_cafe_id\")));\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Manager gets own inactive cafes with show_active false",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Manager can get inactive cafes\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Manager sees inactive cafes only\", () => {\n    pm.response.json().forEach(cafe => {\n        pm.expect(cafe.is_active).to.eql(false);\n    });\n});\n\npm.test(\"List contains own inactive cafe\", () => {\n    const ids = pm.response.json().map(cafe => cafe.id);\n\n    pm.expect(ids).to.include(Number(pm.environment.get(\"inactive_cafe_id\")));\n});\n\npm.test(\"List does not contain other manager's inactive cafe\", () => {\n    const ids = pm.response.json().map(cafe => cafe.id);\n\n    pm.expect(ids).to.not.include(Number(pm.environment.get(\"other_inactive_cafe_id\")));\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Manager gets all active cafes with show_active true",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Manager can get cafes with show_active true\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Manager sees active cafes only\", () => {\n    pm.response.json().forEach(cafe => {\n        pm.expect(cafe.is_active).to.eql(true);\n    });\n});\n\npm.test(\"List contains own and other active cafes\", () => {\n    const ids = pm.response.json().map(cafe => cafe.id);\n\n    pm.expect(ids).to.include(Number(pm.environment.get(\"manager_cafe_id\")));\n    pm.expect(ids).to.include(Number(pm.environment.get(\"cafe_id\")));\n});\n\npm.test(\"List does not contain inactive cafes\", () => {\n    const ids = pm.response.json().map(cafe => cafe.id);\n\n    pm.expect(ids).to.not.include(Number(pm.environment.get(\"inactive_cafe_id\")));\n    pm.expect(ids).to.not.include(Number(pm.environment.get(\"other_inactive_cafe_id\")));\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/?show_active=true",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "true"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Get by id",
+          "item": [
+            {
+              "name": "Manager gets own active cafe by id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Manager can get assigned active cafe\", function () {\n    const cafe = pm.response.json();\n\n    pm.expect(cafe.id).to.eql(\n        Number(pm.environment.get(\"manager_cafe_id\"))\n    );\n    pm.expect(cafe.is_active).to.eql(true);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{manager_cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{manager_cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Manager gets own inactive cafe by id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Manager can get assigned inactive cafe\", function () {\n    const cafe = pm.response.json();\n\n    pm.expect(cafe.id).to.eql(\n        Number(pm.environment.get(\"inactive_cafe_id\"))\n    );\n    pm.expect(cafe.is_active).to.eql(false);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{inactive_cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{inactive_cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Manager gets other active cafe by id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Manager can get other active cafe\", () => {\n    const cafe = pm.response.json();\n\n    pm.expect(cafe.id).to.eql(Number(pm.environment.get(\"cafe_id\")));\n    pm.expect(cafe.is_active).to.eql(true);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Manager cannot get other inactive cafe by id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Manager cannot get other inactive cafe\", () => {\n    pm.response.to.have.status(404);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{other_inactive_cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{other_inactive_cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Manager cannot get non-existing cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Manager gets 404 for non-existing cafe\", () => {\n    pm.response.to.have.status(404);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{manager_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/999999/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "999999",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "User",
+      "item": [
+        {
+          "name": "Create",
+          "item": [
+            {
+              "name": "User cannot create cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"User cannot create cafe\", () => {\n    pm.response.to.have.status(403);\n});\n\npm.test(\"Response contains forbidden error\", () => {\n    const response = pm.response.json();\n\n    pm.expect(response.code).to.eql(403);\n    pm.expect(response.message).to.eql(\"Forbidden\");\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{user_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Cafe created by user\",\n    \"address\": \"Test Street 20\",\n    \"phone\": \"+79991234571\",\n    \"description\": \"Cafe created by user\",\n    \"managers_id\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Update",
+          "item": [
+            {
+              "name": "User cannot update cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"User cannot update cafe\", () => {\n    pm.response.to.have.status(403);\n});\n\npm.test(\"Response contains forbidden error\", () => {\n    const response = pm.response.json();\n\n    pm.expect(response.code).to.eql(403);\n    pm.expect(response.message).to.eql(\"Forbidden\");\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{user_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Updated by regular user\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Get list",
+          "item": [
+            {
+              "name": "User gets active cafes only",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"User can get cafes list\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Response is an array of cafes\", () => {\n    pm.expect(pm.response.json()).to.be.an(\"array\");\n});\n\npm.test(\"User sees active cafes only\", () => {\n    pm.response.json().forEach(cafe => {\n        pm.expect(cafe.is_active).to.eql(true);\n    });\n});\n\npm.test(\"List contains active cafe and not inactive one\", () => {\n    const ids = pm.response.json().map(cafe => cafe.id);\n\n    pm.expect(ids).to.include(Number(pm.environment.get(\"cafe_id\")));\n    pm.expect(ids).to.not.include(Number(pm.environment.get(\"inactive_cafe_id\")));\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{user_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "User gets only active cafes with show_active false",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"User gets 200 with show_active false\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"User sees active cafes only with show_active false\", () => {\n    pm.response.json().forEach(cafe => {\n        pm.expect(cafe.is_active).to.eql(true);\n    });\n});\n\npm.test(\"List contains active cafe and not inactive one\", () => {\n    const ids = pm.response.json().map(cafe => cafe.id);\n\n    pm.expect(ids).to.include(Number(pm.environment.get(\"cafe_id\")));\n    pm.expect(ids).to.not.include(Number(pm.environment.get(\"inactive_cafe_id\")));\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{user_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/?show_active=false",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "false"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "User gets active cafes with show_active true",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Response is an array\", function () {\n    pm.expect(pm.response.json()).to.be.an(\"array\");\n});\n\npm.test(\"User sees only active cafes\", function () {\n    pm.response.json().forEach(function (cafe) {\n        pm.expect(cafe.is_active).to.eql(true);\n    });\n});\n\npm.test(\"List contains active cafe and not inactive one\", () => {\n    const ids = pm.response.json().map(cafe => cafe.id);\n\n    pm.expect(ids).to.include(Number(pm.environment.get(\"cafe_id\")));\n    pm.expect(ids).to.not.include(Number(pm.environment.get(\"inactive_cafe_id\")));\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{user_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/?show_active=true",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "show_active",
+                      "value": "true"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Get by id",
+          "item": [
+            {
+              "name": "User gets active cafe by id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"User can get cafe by id\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Response contains requested cafe\", () => {\n    const cafe = pm.response.json();\n\n    pm.expect(cafe).to.be.an(\"object\");\n    pm.expect(cafe.id).to.eql(Number(pm.environment.get(\"cafe_id\")));\n});\n\npm.test(\"Returned cafe is active\", () => {\n    const cafe = pm.response.json();\n\n    pm.expect(cafe.is_active).to.eql(true);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{user_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "User cannot get inactive cafe by id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"User cannot get inactive cafe by id\", () => {\n    pm.response.to.have.status(404);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{user_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/{{inactive_cafe_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "{{inactive_cafe_id}}",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "User cannot get non-existing cafe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"User gets 404 for non-existing cafe\", () => {\n    pm.response.to.have.status(404);\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{user_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cafes/999999/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cafes",
+                    "999999",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
