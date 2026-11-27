@@ -1,10 +1,12 @@
 from fastapi import APIRouter, status
 
 from api.responses import AUTHENTICATED_ROUTER_RESPONSES, error_responses
+from dependencies.redis import RedisDep
 from dependencies.services import CafeServiceDep
 from dependencies.user import CurrentStaffUser, CurrentUser
 from models.cafe import Cafe
 from schemas.cafe import CafeCreate, CafeInfo, CafeUpdate
+from utils.cache import cache_decorator
 
 router = APIRouter(responses=AUTHENTICATED_ROUTER_RESPONSES)
 
@@ -24,9 +26,11 @@ router = APIRouter(responses=AUTHENTICATED_ROUTER_RESPONSES)
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid `show_active` query parameter.',
     }),
 )
+@cache_decorator(response_model=list[CafeInfo])
 async def get_all_cafes(
     service: CafeServiceDep,
     current_user: CurrentUser,
+    redis: RedisDep,
     show_active: bool | None = None,
 ) -> list[Cafe]:
     """Get a list of cafes."""
@@ -85,6 +89,7 @@ async def create_new_cafe(
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID.',
     }),
 )
+@cache_decorator(response_model=CafeInfo)
 async def get_cafe_by_id(
     cafe_id: int,
     service: CafeServiceDep,
