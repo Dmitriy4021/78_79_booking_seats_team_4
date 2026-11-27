@@ -94,6 +94,7 @@ async def get_cafe_by_id(
     cafe_id: int,
     service: CafeServiceDep,
     current_user: CurrentUser,
+    redis: RedisDep,
 ) -> Cafe:
     """Get a cafe by ID."""
     return await service.get_cafe_by_id(
