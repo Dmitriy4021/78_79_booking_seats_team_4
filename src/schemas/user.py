@@ -35,7 +35,11 @@ FIELDS_CAN_NOT_BE_PASSWORD = ('email', 'username', 'phone', 'tg_id')
 CHARS_SEQUENCE = ascii_lowercase + digits
 
 
-PhoneNumber = Annotated[str, AfterValidator(validate_phone_number)]
+PhoneNumber = Annotated[
+    str,
+    AfterValidator(validate_phone_number),
+    Field(examples=['+79991234567', '89991234567']),
+]
 EmailField = Annotated[EmailStr, StringConstraints(max_length=const.USER_EMAIL_MAX_LENGTH)]
 EmailAdapter = TypeAdapter(EmailStr)
 Username = Annotated[

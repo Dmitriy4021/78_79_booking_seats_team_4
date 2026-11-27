@@ -49,20 +49,15 @@ async def get_time_slots(
     '/',
     response_model=TimeSlotInfo,
     status_code=status.HTTP_201_CREATED,
-    summary='Create a 60-minute slot in an active cafe',
-    description=(
-        'Only `ADMIN` or a `MANAGER` assigned to the cafe can create a slot in it.\n\n'
-        'The cafe must be active. The slot must last exactly 60 minutes without crossing midnight.'
-    ),
+    summary='Create a time slot',
+    description='Only `ADMIN` or a `MANAGER` assigned to the cafe can create a time slot.',
     responses=error_responses({
         status.HTTP_400_BAD_REQUEST: 'Error parsing request body.',
         status.HTTP_403_FORBIDDEN: (
             'Only administrators or managers assigned to this cafe can create a time slot in it.'
         ),
-        status.HTTP_404_NOT_FOUND: 'Cafe not found or inactive.',
-        status.HTTP_422_UNPROCESSABLE_CONTENT: (
-            'Invalid cafe ID or time slot data. The interval must last one hour and stay within one day.'
-        ),
+        status.HTTP_404_NOT_FOUND: 'Cafe not found.',
+        status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID or time slot data.',
     }),
 )
 async def create_time_slot(

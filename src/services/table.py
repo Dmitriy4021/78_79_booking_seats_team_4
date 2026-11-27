@@ -82,9 +82,7 @@ class TableService:
             raise NotFoundError(f'Table with ID {table_id} not found.')
 
         if current_user.role == UserRole.MANAGER and (not cafe.is_active or not table.is_active):
-            if not await self._cafe_crud.is_cafe_manager(
-                cafe_id, current_user.id, self._session
-            ):
+            if not await self._cafe_crud.is_cafe_manager(cafe_id, current_user.id, self._session):
                 raise NotFoundError(f'Table with ID {table_id} not found.')
 
         return table
@@ -102,6 +100,7 @@ class TableService:
             session=self._session,
             crud=self._cafe_crud,
             obj_id=cafe_id,
+            is_active=None,
         )
 
         try:

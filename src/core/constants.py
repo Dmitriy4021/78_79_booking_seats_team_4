@@ -57,6 +57,8 @@ TASK_NOTIFY_BOOKING_EVENT = 'notifications.notify_booking_event'  # sends bookin
 TASK_NOTIFY_USER_DEACTIVATED = 'notifications.notify_user_deactivated'  # notifies the deactivated user
 TASK_SEND_BOOKING_REMINDER = 'notifications.send_booking_reminder'  # reminds the owner of one booking
 TASK_DISPATCH_DUE_REMINDERS = 'notifications.dispatch_due_reminders'  # periodic: finds due reminders
+TASK_ACTIVE_SWITCH = 'switches.bookings_passed_switch'
+TASK_PENDING_SWITCH = 'switches.bookings_canceled_switch'
 
 # Time units
 MINUTES_IN_DAY = 24 * 60

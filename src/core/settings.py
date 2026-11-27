@@ -84,6 +84,11 @@ class Settings(BaseSettings):
     reminder_max_minutes: int = Field(default=7 * 24 * 60, gt=0)
     """The biggest allowed value of the reminder lead time, in minutes."""
 
+    polling_rate: int = Field(default=600, gt=0)
+    """How often the booking status tasks run, in seconds."""
+    late_time: int = Field(default=15, gt=0)
+    """How many minutes after its start an unconfirmed booking is canceled."""
+
     # Logging settings
     log_level: Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'] = 'INFO'
     log_dir: Path = BASE_DIR / '.logs'

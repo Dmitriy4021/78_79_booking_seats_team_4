@@ -19,6 +19,7 @@ from crud.user import user_crud
 from services.notifications.templates import (
     RenderedEmail,
     booking_start,
+    render_auto_cancellation,
     render_cafe_cancellation,
     render_reminder,
     render_staff_notification,
@@ -76,7 +77,10 @@ async def prepare_booking_event_email(
             logger.warning(BOOKING_MISSING_LOG_MESSAGE, booking_id)
             return None
 
-        if event == BookingNotificationEvent.CANCELED_BY_CAFE_DEACTIVATION:
+        if event in (
+            BookingNotificationEvent.CANCELED_BY_CAFE_DEACTIVATION,
+            BookingNotificationEvent.AUTO_CANCELED,
+        ):
             if booking.status != BookingStatus.CANCELED:
                 logger.info(BOOKING_NOT_CANCELED_LOG_MESSAGE, booking_id)
                 return None
@@ -84,7 +88,12 @@ async def prepare_booking_event_email(
             if not recipient:
                 logger.info(NO_RECIPIENTS_LOG_MESSAGE, booking_id, event)
                 return None
-            return OutgoingEmail(recipients=(recipient,), content=render_cafe_cancellation(booking))
+            content = (
+                render_auto_cancellation(booking, settings.late_time)
+                if event == BookingNotificationEvent.AUTO_CANCELED
+                else render_cafe_cancellation(booking)
+            )
+            return OutgoingEmail(recipients=(recipient,), content=content)
 
         contacts = await cafe_crud.get_manager_contacts(booking.cafe_id, session)
         if not contacts:

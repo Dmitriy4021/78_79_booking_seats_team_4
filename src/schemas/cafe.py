@@ -17,7 +17,7 @@ from core.constants import (
     CAFE_PHONE_MIN_LENGTH,
 )
 from schemas.base import BaseSchema
-from schemas.user import UserShortInfo
+from schemas.user import PhoneNumber, UserShortInfo
 from schemas.validators import validate_not_none
 
 
@@ -26,7 +26,9 @@ class CafeBase(BaseSchema):
 
     name: str | None = Field(None, min_length=CAFE_NAME_MIN_LENGTH, max_length=CAFE_NAME_MAX_LENGTH)
     address: str | None = Field(None, min_length=CAFE_ADDRESS_MIN_LENGTH, max_length=CAFE_ADDRESS_MAX_LENGTH)
-    phone: str | None = Field(None, min_length=CAFE_PHONE_MIN_LENGTH, max_length=CAFE_PHONE_MAX_LENGTH)
+    phone: PhoneNumber | None = Field(
+        None, min_length=CAFE_PHONE_MIN_LENGTH, max_length=CAFE_PHONE_MAX_LENGTH
+    )
     description: str | None = None
     photo_id: UUID | None = None
 
@@ -36,7 +38,7 @@ class CafeCreate(CafeBase):
 
     name: str = Field(..., min_length=CAFE_NAME_MIN_LENGTH, max_length=CAFE_NAME_MAX_LENGTH)
     address: str = Field(..., min_length=CAFE_ADDRESS_MIN_LENGTH, max_length=CAFE_ADDRESS_MAX_LENGTH)
-    phone: str = Field(..., min_length=CAFE_PHONE_MIN_LENGTH, max_length=CAFE_PHONE_MAX_LENGTH)
+    phone: PhoneNumber = Field(..., min_length=CAFE_PHONE_MIN_LENGTH, max_length=CAFE_PHONE_MAX_LENGTH)
     managers_id: list[int]
 
     @field_validator('photo_id', mode='before')
