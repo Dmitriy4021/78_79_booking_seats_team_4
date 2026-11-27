@@ -5,6 +5,7 @@ from functools import wraps
 from typing import Any
 
 from fastapi.encoders import jsonable_encoder
+from loguru import logger
 from pydantic import TypeAdapter
 from redis.exceptions import RedisError
 
@@ -45,16 +46,31 @@ def cache_decorator(
             try:
                 cache = await redis_client.get(cache_key)
             except RedisError:
+                logger.warning(
+                    'ОШИБКА REDIS: не удалось получить кеш для {}',
+                    func.__name__,
+                )
                 return await func(*args, **kwargs)
             if cache is not None:
+                logger.info('ДАННЫЕ ПОЛУЧЕНЫ ИЗ КЕШ: {}', func.__name__)
                 return json.loads(cache)
+            logger.info('ДАННЫХ НЕТ В КЭШ: {}. Получаем данные из БД', func.__name__)
             result = await func(*args, **kwargs)
             if adapter:
                 result = adapter.validate_python(result, from_attributes=True)
             value = json.dumps(jsonable_encoder(result))
             try:
                 await redis_client.set(cache_key, value, ex=ttl)
+                logger.info(
+                    'КЕШ СОХРАНЁН: {} (время жизни: {} сек.)',
+                    func.__name__,
+                    ttl,
+                )
             except RedisError:
+                logger.warning(
+                    'ОШИБКА REDIS: не удалось сохранить кеш для {}',
+                    func.__name__,
+                )
                 return result
             return result
 
