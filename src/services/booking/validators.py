@@ -21,6 +21,7 @@ BOOKING_TABLE_OVERLAP_ERROR = 'The selected table is already booked at this time
 PAST_BOOKING_START_ERROR = (
     'Booking start {booking_start} is in the past. The current time is {current_datetime}.'
 )
+BOOKING_CAPACITY_ERROR = 'Not enough seats: {available_seats} available, {required_seats} needed.'
 BOOKING_CONFLICT_STATUSES = (
     BookingStatus.BOOKING,
     BookingStatus.ACTIVE,
@@ -173,4 +174,16 @@ def validate_booking_start_time(
     if booking_start < current_datetime:
         raise UnprocessableError(
             PAST_BOOKING_START_ERROR.format(booking_start=booking_start, current_datetime=current_datetime)
+        )
+
+
+def validate_booking_capacity(
+    guest_number: int, table_ids: set[int], table_capacities: dict[int, int]
+) -> None:
+    """Ensure selected tables have enough seats for all guests."""
+    total_seats = sum(table_capacities[table_id] for table_id in table_ids)
+
+    if total_seats < guest_number:
+        raise BadRequestError(
+            BOOKING_CAPACITY_ERROR.format(available_seats=total_seats, required_seats=guest_number)
         )

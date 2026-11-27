@@ -655,6 +655,106 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Admin creates a slot in an inactive cafe - 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_inactive_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assigned manager creates a slot in an inactive cafe - 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_time\": \"16:00\",\n    \"end_time\": \"17:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cafes",
+                "{{ts_inactive_cafe_id}}",
+                "time_slots",
+                ""
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -847,106 +947,6 @@
               "path": [
                 "cafes",
                 "2147483647",
-                "time_slots",
-                ""
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Inactive cafe as admin - 404",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{admin_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "cafes",
-                "{{ts_inactive_cafe_id}}",
-                "time_slots",
-                ""
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Inactive cafe as its manager - 404",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{manager_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"start_time\": \"15:00\",\n    \"end_time\": \"16:00\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/cafes/{{ts_inactive_cafe_id}}/time_slots/",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "cafes",
-                "{{ts_inactive_cafe_id}}",
                 "time_slots",
                 ""
               ]

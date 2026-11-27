@@ -49,17 +49,14 @@ async def get_tables(
     '/',
     response_model=TableInfo,
     status_code=status.HTTP_201_CREATED,
-    summary='Create a table in an active cafe',
-    description=(
-        'Create a table in the active cafe identified by `cafe_id`.\n\n'
-        'Only `ADMIN` or a `MANAGER` assigned to the cafe can create the table.'
-    ),
+    summary='Create a table',
+    description='Only `ADMIN` or a `MANAGER` assigned to the cafe can create a table.',
     responses=error_responses({
         status.HTTP_400_BAD_REQUEST: 'Error parsing request body.',
         status.HTTP_403_FORBIDDEN: (
             'Only administrators or managers assigned to this cafe can create a table in it.'
         ),
-        status.HTTP_404_NOT_FOUND: 'Cafe not found or inactive.',
+        status.HTTP_404_NOT_FOUND: 'Cafe not found.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID or table data.',
     }),
 )

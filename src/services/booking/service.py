@@ -17,6 +17,7 @@ from schemas.booking import BookingCreate, BookingInfo, BookingTableSlot, Bookin
 from services.booking.validators import (
     BOOKING_CONFLICT_STATUSES,
     validate_booking_access,
+    validate_booking_capacity,
     validate_booking_resource_cafe,
     validate_booking_start_time,
     validate_booking_update_status,
@@ -176,9 +177,8 @@ class BookingService:
                 user_id=current_user.id,
                 session=self._session,
             )
-            await self._crud.lock_booking_tables(
-                table_ids=table_ids,
-                session=self._session,
+            table_capacities = await self._crud.lock_booking_tables(
+                table_ids=table_ids, session=self._session
             )
 
             await self._validate_booking_selection(
@@ -186,6 +186,12 @@ class BookingService:
                 booking_date=booking_in.booking_date,
                 tables_slots=booking_in.tables_slots,
                 user_id=current_user.id,
+            )
+
+            validate_booking_capacity(
+                guest_number=booking_in.guest_number,
+                table_ids={item.table_id for item in booking_in.tables_slots},
+                table_capacities=table_capacities,
             )
 
             booking = await self._crud.create_booking(
@@ -291,9 +297,8 @@ class BookingService:
             }
             requested_pairs = {(table_slot.table_id, table_slot.slot_id) for table_slot in tables_slots}
             table_ids = tuple({table_slot.table_id for table_slot in (*existing_tables_slots, *tables_slots)})
-            await self._crud.lock_booking_tables(
-                table_ids=table_ids,
-                session=self._session,
+            table_capacities = await self._crud.lock_booking_tables(
+                table_ids=table_ids, session=self._session
             )
 
             self._validate_booking_update(
@@ -306,10 +311,19 @@ class BookingService:
                 exclude={'tables_slots'},
                 exclude_unset=True,
             )
+            guest_number = booking_changes.get('guest_number', booking.guest_number)
+            selected_table_ids = {item.table_id for item in tables_slots}
+            existing_table_ids = {item.table_id for item in existing_tables_slots}
+            capacity_changed = (
+                guest_number != booking.guest_number or selected_table_ids != existing_table_ids
+            )
             booking_date = booking_changes.get('booking_date', booking.booking_date)
             booking_status = booking_changes.get('status', booking.status)
             booking_is_active = booking_changes.get('is_active', booking.is_active)
 
+            schedule_changed = booking_date != booking.booking_date or {
+                slot_id for _, slot_id in existing_pairs
+            } != {slot_id for _, slot_id in requested_pairs}
             selection_changed = booking_date != booking.booking_date or requested_pairs != existing_pairs
             occupies_tables = booking_is_active and booking_status in BOOKING_CONFLICT_STATUSES
             was_occupying_tables = booking.is_active and booking.status in BOOKING_CONFLICT_STATUSES
@@ -321,11 +335,14 @@ class BookingService:
                     booking_date=booking_date,
                     tables_slots=tables_slots,
                     user_id=booking.user_id,
-                    check_start_time=not has_staff_access,
+                    check_start_time=schedule_changed or not has_staff_access,
                     check_overlaps=occupies_tables,
                     exclude_booking_id=booking.id,
                 )
-
+            if occupies_tables and (capacity_changed or not was_occupying_tables):
+                validate_booking_capacity(
+                    guest_number=guest_number, table_ids=selected_table_ids, table_capacities=table_capacities
+                )
             snapshot_before = BookingSnapshot.from_booking(booking)
             await self._crud.update_booking(
                 booking=booking,

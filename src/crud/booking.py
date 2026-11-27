@@ -195,14 +195,16 @@ class CRUDBooking(CRUDBase[Booking]):
         self,
         table_ids: tuple[int, ...],
         session: AsyncSession,
-    ) -> None:
-        """Lock tables in ID order after locking the booking owner.
-
-        Both locks last until commit or rollback. The service checks overlaps
-        after acquiring the locks in a READ COMMITTED transaction.
-        """
-        tables_query = select(Table.id).where(Table.id.in_(table_ids)).order_by(Table.id).with_for_update()
-        await session.execute(tables_query)
+    ) -> dict[int, int]:
+        """Lock tables in ID order and return their seat capacities."""
+        tables_query = (
+            select(Table.id, Table.seat_number)
+            .where(Table.id.in_(table_ids))
+            .order_by(Table.id)
+            .with_for_update()
+        )
+        result = await session.execute(tables_query)
+        return dict(result.all())
 
     async def has_active_bookings(
         self,

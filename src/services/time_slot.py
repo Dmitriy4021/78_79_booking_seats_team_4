@@ -104,6 +104,7 @@ class TimeSlotService:
             session=self._session,
             crud=self._cafe_crud,
             obj_id=cafe_id,
+            is_active=None,
         )
 
         try:
