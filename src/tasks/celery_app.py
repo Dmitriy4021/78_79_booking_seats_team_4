@@ -5,14 +5,20 @@ from typing import Any
 from celery import Celery
 from celery.signals import setup_logging
 
-from core.constants import BOOKING_TIMEZONE_NAME, REMINDER_CHECK_INTERVAL, TASK_DISPATCH_DUE_REMINDERS
+from core.constants import (
+    BOOKING_TIMEZONE_NAME,
+    REMINDER_CHECK_INTERVAL,
+    TASK_ACTIVE_SWITCH,
+    TASK_DISPATCH_DUE_REMINDERS,
+    TASK_PENDING_SWITCH,
+)
 from core.logging import configure_loguru
 from core.settings import settings
 
 celery_app = Celery(
     main='cafe_seat_booking',
     broker=settings.broker_url,
-    include=['tasks.notifications'],
+    include=['tasks.notifications', 'tasks.switches'],
 )
 
 celery_app.conf.update(
@@ -35,6 +41,14 @@ celery_app.conf.update(
             'task': TASK_DISPATCH_DUE_REMINDERS,
             'schedule': float(REMINDER_CHECK_INTERVAL),
             'options': {'expires': float(REMINDER_CHECK_INTERVAL)},
+        },
+        'switches-to-completed-booking-status': {
+            'task': TASK_ACTIVE_SWITCH,
+            'schedule': float(settings.polling_rate),
+        },
+        'switches-to-canceled-booking-status': {
+            'task': TASK_PENDING_SWITCH,
+            'schedule': float(settings.polling_rate),
         },
     },
 )

@@ -20,6 +20,7 @@ __all__ = [
     'booking_start',
     'format_date',
     'format_time_range',
+    'render_auto_cancellation',
     'render_cafe_cancellation',
     'render_reminder',
     'render_staff_notification',
@@ -58,6 +59,12 @@ CAFE_CANCELLATION_HEADING = 'Your booking has been canceled'
 CAFE_CANCELLATION_INTRO = (
     'Your booking at "{cafe}" has been canceled because the cafe is currently unavailable.'
 )
+
+AUTO_CANCELLATION_INTRO = (
+    'Your booking at "{cafe}" has been canceled because your arrival was not confirmed '
+    'within {minutes} minutes of the start time.'
+)
+AUTO_CANCELLATION_OUTRO = 'If you were at the cafe, please contact its staff.'
 
 USER_DEACTIVATED_HEADING = 'Your account has been deactivated'
 USER_DEACTIVATION_INTRO = 'As a result, your upcoming bookings have been canceled. Total canceled: {count}.'
@@ -229,6 +236,17 @@ def render_cafe_cancellation(booking: 'Booking') -> RenderedEmail:
         intro=CAFE_CANCELLATION_INTRO.format(cafe=booking.cafe.name),
         rows=_booking_rows(booking),
         outro='',
+    )
+    return RenderedEmail(subject=CAFE_CANCELLATION_HEADING, text_body=text_body, html_body=html_body)
+
+
+def render_auto_cancellation(booking: 'Booking', late_minutes: int) -> RenderedEmail:
+    """Tell the booking owner that the booking was canceled because their arrival wasn't confirmed."""
+    text_body, html_body = _compose(
+        heading=CAFE_CANCELLATION_HEADING,
+        intro=AUTO_CANCELLATION_INTRO.format(cafe=booking.cafe.name, minutes=late_minutes),
+        rows=_booking_rows(booking),
+        outro=AUTO_CANCELLATION_OUTRO,
     )
     return RenderedEmail(subject=CAFE_CANCELLATION_HEADING, text_body=text_body, html_body=html_body)
 

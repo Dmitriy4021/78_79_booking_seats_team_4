@@ -57,8 +57,10 @@ class CRUDBooking(CRUDBase[Booking]):
         user_id: int | None = None,
         manager_id: int | None = None,
         is_active: bool | None = None,
+        status: BookingStatus | None = None,
+        booking_date_until: dt.date | None = None,
     ) -> Sequence[Booking]:
-        """Get booking details filtered by cafe, owner, manager and activity.
+        """Get booking details filtered by cafe, owner, manager, activity, status and date.
 
         Combine supplied filters; None leaves the corresponding filter unset.
         The manager filter selects bookings in cafes assigned to that manager,
@@ -87,6 +89,16 @@ class CRUDBooking(CRUDBase[Booking]):
         if is_active is not None:
             bookings_query = bookings_query.where(
                 self.model.is_active.is_(is_active),
+            )
+
+        if status is not None:
+            bookings_query = bookings_query.where(
+                self.model.status == status,
+            )
+
+        if booking_date_until is not None:
+            bookings_query = bookings_query.where(
+                self.model.booking_date <= booking_date_until,
             )
 
         bookings = await session.scalars(bookings_query)
