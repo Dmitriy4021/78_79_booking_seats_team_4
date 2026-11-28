@@ -38,6 +38,7 @@ CAFE_PHONE_MAX_LENGTH = 20
 # Media
 MEDIA_ALLOWED_FORMATS = frozenset({'JPEG', 'PNG'})  # other formats are optional
 MEDIA_JPEG_QUALITY = 85  # 1-95
+MEDIA_MULTIPART_OVERHEAD = 64 * 1024  # room for multipart boundaries and headers on top of the file, in bytes
 
 # Redis databases
 REDIS_CACHE_DB = 0  # Cache # TODO: Cache is not implemented yet (should we even bother with it?)
