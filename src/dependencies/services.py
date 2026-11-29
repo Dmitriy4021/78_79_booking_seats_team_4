@@ -1,4 +1,4 @@
-"""Dependencies which provide the services (for FastAPI ``Depends``)."""
+"""FastAPI service dependencies."""
 
 from typing import Annotated
 
@@ -13,60 +13,39 @@ from services.time_slot import TimeSlotService
 from services.user import UserService
 
 
-def get_media_service(session: SessionDep) -> MediaService:
-    """Provide the media service.
-
-    Parameters
-    ----------
-    session
-        The database session of the current request (injected by FastAPI).
-
-    Returns
-    -------
-    MediaService
-        A new service working on this request's session.
-    """
-    return MediaService(session)
-
-
-MediaServiceDep = Annotated[MediaService, Depends(get_media_service)]
-
-
-def get_user_service(session: SessionDep) -> UserService:
-    """Provide service to work with users, including validations and inner manipulations."""
-    return UserService(session)
-
-
-UserServiceDep = Annotated[UserService, Depends(get_user_service)]
-
-
 def get_booking_service(session: SessionDep) -> BookingService:
-    """Provide the booking service using the current request's session."""
+    """Provide the booking service."""
     return BookingService(session)
 
 
-BookingServiceDep = Annotated[BookingService, Depends(get_booking_service)]
-
-
 def get_cafe_service(session: SessionDep) -> CafeService:
-    """Provide the cafe service using the current request's session."""
+    """Provide the cafe service."""
     return CafeService(session)
 
 
-CafeServiceDep = Annotated[CafeService, Depends(get_cafe_service)]
+def get_media_service(session: SessionDep) -> MediaService:
+    """Provide the media service."""
+    return MediaService(session)
 
 
 def get_table_service(session: SessionDep) -> TableService:
-    """Provide the table service using the current request's session."""
+    """Provide the table service."""
     return TableService(session)
 
 
-TableServiceDep = Annotated[TableService, Depends(get_table_service)]
-
-
 def get_time_slot_service(session: SessionDep) -> TimeSlotService:
-    """Provide the time slot service using the current request's session."""
+    """Provide the time slot service."""
     return TimeSlotService(session)
 
 
+def get_user_service(session: SessionDep) -> UserService:
+    """Provide the user service."""
+    return UserService(session)
+
+
+BookingServiceDep = Annotated[BookingService, Depends(get_booking_service)]
+CafeServiceDep = Annotated[CafeService, Depends(get_cafe_service)]
+MediaServiceDep = Annotated[MediaService, Depends(get_media_service)]
+TableServiceDep = Annotated[TableService, Depends(get_table_service)]
 TimeSlotServiceDep = Annotated[TimeSlotService, Depends(get_time_slot_service)]
+UserServiceDep = Annotated[UserService, Depends(get_user_service)]

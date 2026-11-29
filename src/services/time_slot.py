@@ -21,6 +21,7 @@ TIME_SLOT_CREATED_LOG_MESSAGE = 'Time slot created: id={}'
 TIME_SLOT_CREATE_FAILED_LOG_MESSAGE = 'Database error while creating a time slot.'
 TIME_SLOT_UPDATED_LOG_MESSAGE = 'Time slot updated: id={}'
 TIME_SLOT_UPDATE_FAILED_LOG_MESSAGE = 'Database error while updating a time slot.'
+TIME_SLOT_DUPLICATE_ERROR = 'An active time slot with this start time already exists in this cafe.'
 
 
 class TimeSlotService:
@@ -76,7 +77,7 @@ class TimeSlotService:
         )
 
         time_slot = await self._crud.get_by_id_and_cafe(
-            time_slot_id=time_slot_id,
+            obj_id=time_slot_id,
             cafe_id=cafe_id,
             session=self._session,
             is_active=True if current_user.role == UserRole.USER else None,
@@ -106,6 +107,13 @@ class TimeSlotService:
             obj_id=cafe_id,
             is_active=None,
         )
+
+        if await self._crud.get_duplicate(
+            cafe_id=cafe_id,
+            start_time=time_slot_in.start_time,
+            session=self._session,
+        ):
+            raise ConflictError(TIME_SLOT_DUPLICATE_ERROR)
 
         try:
             time_slot = await self._crud.create_for_cafe(
@@ -137,7 +145,7 @@ class TimeSlotService:
         await check_cafe_manager(cafe_id, current_user, self._session)
 
         time_slot = await self._crud.get_by_id_and_cafe(
-            time_slot_id=time_slot_id,
+            obj_id=time_slot_id,
             cafe_id=cafe_id,
             session=self._session,
             is_active=None,
@@ -148,6 +156,17 @@ class TimeSlotService:
         update_data = time_slot_in.model_dump(exclude_unset=True)
         start_time = update_data.get('start_time', time_slot.start_time)
         end_time = update_data.get('end_time', time_slot.end_time)
+
+        is_active = update_data.get('is_active', time_slot.is_active)
+        if is_active:
+            if await self._crud.get_duplicate(
+                cafe_id=cafe_id,
+                start_time=start_time,
+                session=self._session,
+                exclude_id=time_slot_id,
+            ):
+                raise ConflictError(TIME_SLOT_DUPLICATE_ERROR)
+
         try:
             validate_time_slot_interval(start_time, end_time)
         except ValueError as exc:

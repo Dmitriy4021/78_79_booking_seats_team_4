@@ -1,11 +1,13 @@
 """Endpoint tests: real FastAPI app, real service and image conversion, fake storage and fake auth."""
 
 import uuid
+from collections.abc import AsyncIterator
 
 import httpx
 import pytest
 from fastapi import FastAPI, status
 
+from core.constants import MEDIA_MULTIPART_OVERHEAD
 from core.settings import settings
 from dependencies.services import get_media_service
 from services.media.service import MediaService
@@ -102,6 +104,33 @@ async def test_oversized_file_gets_400(monkeypatch: pytest.MonkeyPatch, client: 
     assert 'too large' in response.json()['message']
     assert '1000 bytes' in response.json()['message']
     assert response.json()['code'] == status.HTTP_400_BAD_REQUEST
+
+
+@pytest.mark.usefixtures('as_admin')
+async def test_body_over_limit_gets_400_before_reading(client: httpx.AsyncClient) -> None:
+    response = await upload(client, content=b'x' * (settings.media_max_bytes + MEDIA_MULTIPART_OVERHEAD + 1))
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert set(response.json()) == {'code', 'message'}
+    assert response.json()['code'] == status.HTTP_400_BAD_REQUEST
+    assert 'too large' in response.json()['message']
+
+
+@pytest.mark.usefixtures('as_admin')
+async def test_chunked_body_over_limit_gets_400(client: httpx.AsyncClient) -> None:
+    async def chunks() -> AsyncIterator[bytes]:
+        # No Content-Length: the size is only known while reading.
+        # Browsers always declare it, but a client can still send a chunked body.
+        yield b'--b\r\nContent-Disposition: form-data; name="file"; filename="a.png"\r\n\r\n'
+        for _ in range(7):
+            yield b'x' * 1024 * 1024
+
+    response = await client.post(
+        MEDIA_URL, content=chunks(), headers={'Content-Type': 'multipart/form-data; boundary=b'}
+    )
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert 'too large' in response.json()['message']
 
 
 @pytest.mark.usefixtures('as_admin')

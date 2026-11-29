@@ -37,7 +37,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Postman Inactive Test Cafe\",\n    \"address\": \"Test Street 30\",\n    \"phone\": \"+79991234568\",\n    \"description\": \"Inactive cafe for API tests\",\n    \"managers_id\": []\n}",
+              "raw": "{\n    \"name\": \"Postman Test Cafe {{$timestamp}}\",\n    \"address\": \"Test Street 30\",\n    \"phone\": \"+79991234568\",\n    \"description\": \"Inactive cafe for API tests\",\n    \"managers_id\": []\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -183,7 +183,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Postman Other Inactive Cafe\",\n    \"address\": \"Test Street 70\",\n    \"phone\": \"+79991234570\",\n    \"description\": \"Inactive cafe without manager for API tests\",\n    \"managers_id\": []\n}",
+              "raw": "{\n    \"name\": \"Postman Other Inactive Cafe {{$timestamp}}\",\n    \"address\": \"Test Street 70\",\n    \"phone\": \"+79991234570\",\n    \"description\": \"Inactive cafe without manager for API tests\",\n    \"managers_id\": []\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -288,7 +288,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"name\": \"Postman Test Cafe\",\n    \"address\": \"Test Street 10\",\n    \"phone\": \"+79991234567\",\n    \"description\": \"Cafe for API permission tests\",\n    \"managers_id\": []\n}",
+                  "raw": "{\n    \"name\": \"Postman Inactive Test Cafe {{$timestamp}}\",\n    \"address\": \"Test Street 10\",\n    \"phone\": \"+79991234567\",\n    \"description\": \"Cafe for API permission tests\",\n    \"managers_id\": []\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -806,7 +806,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"name\": \"Cafe Created By Manager\",\n    \"address\": \"Test Street 40\",\n    \"phone\": \"+79991234569\",\n    \"description\": \"Cafe created by manager\",\n    \"managers_id\": []\n}",
+                  "raw": "{\n    \"name\": \"Cafe Created By Manager {{$timestamp}}\",\n    \"address\": \"Test Street 40\",\n    \"phone\": \"+79991234569\",\n    \"description\": \"Cafe created by manager\",\n    \"managers_id\": []\n}",
                   "options": {
                     "raw": {
                       "language": "json"

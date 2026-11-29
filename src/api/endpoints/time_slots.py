@@ -12,22 +12,16 @@ router = APIRouter(responses=AUTHENTICATED_ROUTER_RESPONSES)
 @router.get(
     '/',
     response_model=list[TimeSlotInfo],
-    summary='List visible time slots in a cafe',
+    summary='List time slots',
     description=(
-        '- `USER` sees only active time slots in an active cafe regardless of `show_active`.\n'
-        '- `MANAGER` can view active and inactive slots in assigned cafes, whether the cafe is active '
-        'or inactive. In other active cafes, only active slots are accessible. '
-        'Slots in other inactive cafes are inaccessible. '
-        'The list returns active slots by default or with `show_active=true`. '
-        'Use `show_active=false` to list inactive slots in an assigned cafe.\n'
-        '- `ADMIN` sees all slots in any cafe by default. Set `show_active=true` for active slots '
-        'or `show_active=false` for inactive slots.'
+        '- `USER` sees active slots in active cafes regardless of `show_active`.\n'
+        '- `MANAGER` sees active slots by default. Inactive cafes and `show_active=false` require '
+        'an assignment to the cafe.\n'
+        '- `ADMIN` sees all slots by default and can filter by `show_active`.'
     ),
     responses=error_responses({
-        status.HTTP_403_FORBIDDEN: (
-            'A manager requested an inactive cafe or inactive time slots outside their assignments.'
-        ),
-        status.HTTP_404_NOT_FOUND: 'Cafe does not exist, or a USER requested an inactive cafe.',
+        status.HTTP_403_FORBIDDEN: 'An inactive cafe or slot list requires a manager assignment.',
+        status.HTTP_404_NOT_FOUND: 'Cafe not found or inactive for `USER`.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID or `show_active` query parameter.',
     }),
 )
@@ -50,12 +44,13 @@ async def get_time_slots(
     response_model=TimeSlotInfo,
     status_code=status.HTTP_201_CREATED,
     summary='Create a time slot',
-    description='Only `ADMIN` or a `MANAGER` assigned to the cafe can create a time slot.',
+    description=(
+        '`ADMIN` and assigned `MANAGER` can create slots in active or inactive cafes. '
+        'A slot must last exactly 60 minutes and stay within one day.'
+    ),
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Error parsing request body.',
-        status.HTTP_403_FORBIDDEN: (
-            'Only administrators or managers assigned to this cafe can create a time slot in it.'
-        ),
+        status.HTTP_400_BAD_REQUEST: 'Bad request.',
+        status.HTTP_403_FORBIDDEN: 'Time slot creation forbidden.',
         status.HTTP_404_NOT_FOUND: 'Cafe not found.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID or time slot data.',
     }),
@@ -77,21 +72,13 @@ async def create_time_slot(
 @router.get(
     '/{time_slot_id}',
     response_model=TimeSlotInfo,
-    summary='Get a time slot by ID within a cafe',
+    summary='Get a time slot by ID',
     description=(
-        'The slot must belong to the cafe in the path.\n\n'
-        '- `USER` can read only active slots in active cafes.\n'
-        '- `MANAGER` can view active and inactive slots in assigned cafes, whether the cafe is active '
-        'or inactive. In other active cafes, only active slots are accessible. '
-        'Slots in other inactive cafes are inaccessible.\n'
-        '- `ADMIN` can read active or inactive slots in any cafe.'
+        'The slot must belong to the specified cafe. If either the cafe or slot is inactive, '
+        'only `ADMIN` and assigned `MANAGER` can read it.'
     ),
     responses=error_responses({
-        status.HTTP_404_NOT_FOUND: (
-            'Cafe or time slot not found, time slot belongs to another cafe, '
-            'or a USER or MANAGER requested an inactive cafe or time slot '
-            'without the required access.'
-        ),
+        status.HTTP_404_NOT_FOUND: 'The slot is missing or inaccessible in this cafe.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID or time slot ID.',
     }),
 )
@@ -112,25 +99,18 @@ async def get_time_slot(
 @router.patch(
     '/{time_slot_id}',
     response_model=TimeSlotInfo,
-    summary='Partially update a time slot in a cafe',
+    summary='Update a time slot',
     description=(
-        'Only `ADMIN` or a `MANAGER` assigned to the cafe can update a slot belonging to that cafe. '
-        'The cafe and slot may be active or inactive.\n\n'
-        'Omitted fields, including time boundaries, keep their values. '
-        'The resulting interval must last exactly 60 minutes without crossing midnight. '
-        'The time cannot be changed while the slot is used by active bookings with status BOOKING or ACTIVE.'
+        '`ADMIN` and assigned `MANAGER` can edit slots in active or inactive cafes. '
+        'The interval must stay within one day and last 60 minutes. '
+        'Active `BOOKING` or `ACTIVE` bookings dated today or later block changes to the time.'
     ),
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Error parsing request body.',
-        status.HTTP_403_FORBIDDEN: (
-            'Only administrators or managers assigned to this cafe can update a time slot in it.'
-        ),
+        status.HTTP_400_BAD_REQUEST: 'Bad request.',
+        status.HTTP_403_FORBIDDEN: 'Time slot update forbidden.',
         status.HTTP_404_NOT_FOUND: 'Time slot not found in the requested cafe.',
-        status.HTTP_409_CONFLICT: 'This time slot is used by bookings that prevent a time change.',
-        status.HTTP_422_UNPROCESSABLE_CONTENT: (
-            'Invalid cafe ID, time slot ID, or update data. '
-            'The resulting interval must last one hour and stay within one day.'
-        ),
+        status.HTTP_409_CONFLICT: 'Existing bookings block a time change.',
+        status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID, time slot ID or update data.',
     }),
 )
 async def update_time_slot(

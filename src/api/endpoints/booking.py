@@ -14,12 +14,12 @@ router = APIRouter(responses=AUTHENTICATED_ROUTER_RESPONSES)
     status_code=status.HTTP_201_CREATED,
     summary='Create a booking',
     description=(
-        'Create a BOOKING record for the authenticated user. '
-        'Validate resource availability, cafe membership, start time '
-        'and conflicts with existing user and table bookings.'
+        'Creates a `BOOKING` for the caller. Choose active tables and slots in an active cafe, '
+        'with enough seats and no overlaps for the caller or selected tables. '
+        'The start cannot be in the past.'
     ),
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Invalid booking parameters or operation.',
+        status.HTTP_400_BAD_REQUEST: 'Invalid booking selection.',
     }),
 )
 async def create_booking(
@@ -37,12 +37,11 @@ async def create_booking(
 @router.get(
     path='',
     response_model=list[BookingInfo],
-    summary='Get bookings',
+    summary='List bookings',
     description=(
-        'Clients see their own active records and can filter only by cafe_id. '
-        'Managers see assigned cafes (active records by default); administrators see all records. '
-        'Staff can filter by cafe_id, user_id and show_active '
-        '(true: active, false: inactive; refers to is_active, not status).'
+        '- `USER` sees their own active bookings and can filter by `cafe_id`.\n'
+        '- `MANAGER` sees assigned cafes, with active bookings by default. `ADMIN` sees all bookings.\n'
+        '- Staff can filter by `cafe_id`, `user_id` and `show_active` (the `is_active` flag).'
     ),
 )
 async def get_bookings(
@@ -66,13 +65,12 @@ async def get_bookings(
     response_model=BookingInfo,
     summary='Get a booking by ID',
     description=(
-        'Return booking details, including inactive records. '
-        'Clients can access only their own bookings; administrators can access any booking. '
-        'Managers can access bookings in assigned cafes and their own bookings in other cafes.'
+        'Includes inactive records. `USER` can read their own bookings. '
+        '`MANAGER` can also read bookings in assigned cafes. `ADMIN` can read any booking.'
     ),
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Invalid booking parameters or operation.',
-        status.HTTP_403_FORBIDDEN: 'Access to the booking or the requested change is forbidden.',
+        status.HTTP_400_BAD_REQUEST: 'Bad request.',
+        status.HTTP_403_FORBIDDEN: 'Access to the booking is forbidden.',
         status.HTTP_404_NOT_FOUND: 'Booking not found.',
     }),
 )
@@ -93,11 +91,11 @@ async def get_booking(
     response_model=BookingInfo,
     summary='Update or cancel a booking',
     description=(
-        'Update supplied fields; null is rejected and tables_slots replaces the selected pairs. '
-        'Clients can edit their own BOOKING records only before the original start '
-        'and request only CANCELED as a new status. '
-        'Administrators and managers of the booking cafe are exempt from these time and status limits. '
-        'Managers editing their own bookings in other cafes follow client restrictions.'
+        'Owners without staff access can edit `BOOKING` records before the original start '
+        'and may only set the status to `CANCELED`. '
+        '`ADMIN` and assigned `MANAGER` can edit bookings in any status, including after the start. '
+        'A new start cannot be in the past. `tables_slots` replaces all selected pairs. '
+        'Explicit `null` values are rejected.'
     ),
     responses=error_responses({
         status.HTTP_400_BAD_REQUEST: 'Invalid booking parameters or operation.',

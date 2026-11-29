@@ -18,28 +18,10 @@ def utcnow() -> dt.datetime:
 
 
 def format_size(num_bytes: int) -> str:
-    """Format a size in bytes as a human-readable string.
+    """Format a size using base-1024 units.
 
-    Parameters
-    ----------
-    num_bytes
-        The size in bytes.
-
-    Returns
-    -------
-    str
-        The size with a unit: ``bytes`` below 1 KB, ``KB`` below 1 MB and ``MB`` above.
-
-    Examples
-    --------
-    >>> format_size(5 * 1024 * 1024)
-    '5 MB'
-    >>> format_size(1536)
-    '1.5 KB'
-    >>> format_size(1000)
-    '1000 bytes'
-    >>> format_size(1_500_000)
-    '1.4 MB'
+    Use bytes below 1 KB, KB below 1 MB, and MB from 1 MB onward.
+    Round KB and MB values to one decimal place and omit trailing zeros.
     """
     if num_bytes >= BYTES_IN_MB:
         value, unit = num_bytes / BYTES_IN_MB, 'MB'

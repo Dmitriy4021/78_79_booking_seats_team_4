@@ -6,13 +6,16 @@ from fastapi import FastAPI
 from loguru import logger
 
 from api.routers import v1_api_router
+from core.constants import MEDIA_MULTIPART_OVERHEAD
 from core.logging import configure_loguru
 from core.redis import create_redis
 from core.settings import settings
 from dependencies.db import async_engine, async_session_maker
 from exceptions import register_exception_handlers
-from middlewares import RequestLoggingMiddleware
+from middlewares import BodySizeLimitMiddleware, RequestLoggingMiddleware
+from services.media.service import TOO_LARGE_ERROR_MESSAGE
 from services.user import UserService
+from utils.common import format_size
 
 LIFESPAN_APP_STARTING_LOG_MESSAGE = 'Starting {} ({})'
 LIFESPAN_APP_SHUTTING_DOWN_LOG_MESSAGE = 'Shutting down'
@@ -65,6 +68,13 @@ app = FastAPI(
 
 
 register_exception_handlers(app)
+app.add_middleware(
+    BodySizeLimitMiddleware,
+    method='POST',
+    path=f'{settings.api_v1_prefix}/media',
+    max_bytes=settings.media_max_bytes + MEDIA_MULTIPART_OVERHEAD,
+    message=TOO_LARGE_ERROR_MESSAGE.format(size=format_size(settings.media_max_bytes)),
+)
 app.add_middleware(RequestLoggingMiddleware)
 
 
@@ -73,10 +83,7 @@ app.include_router(v1_api_router)
 
 @app.get(path='/')
 async def index() -> dict[str, str]:
-    """Index page.
-
-    Shows basic information about the application.
-    """
+    """Report API metadata and status."""
     return {
         'app': f'{settings.title} ({settings.version})',
         'description': settings.description,

@@ -1,10 +1,9 @@
 {
   "info": {
-    "_postman_id": "6a5e283e-738b-41a1-aa40-c247fa5faedf",
+    "_postman_id": "08db4c9e-9f9b-428f-8683-a648ecb3023a",
     "name": "Cafe seat booking API - Users",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "53753481",
-    "_collection_link": "https://go.postman.co/collection/53753481-6a5e283e-738b-41a1-aa40-c247fa5faedf?source=collection_link"
+    "_exporter_id": "52070967"
   },
   "item": [
     {
@@ -393,35 +392,16 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const responseData = pm.response.json();",
-                  "const responseSchema = {",
-                  "    \"type\": \"object\",",
-                  "    \"properties\": {",
-                  "        \"id\": {\"type\": \"number\"},",
-                  "        \"username\": {\"type\": \"string\"},",
-                  "        \"email\": {\"type\": [\"string\", \"null\"]},",
-                  "        \"phone\": {\"type\": [\"string\", \"null\"]},",
-                  "        \"tg_id\": {\"type\": [\"string\", \"null\"]},",
-                  "        \"role\": {\"type\": \"string\"},",
-                  "        \"is_active\": {\"type\": \"boolean\"},",
-                  "        \"created_at\": {\"type\": \"string\"},",
-                  "        \"updated_at\": {\"type\": \"string\"}",
-                  "    },",
-                  "    \"required\": [\"id\", \"username\", \"email\", \"phone\", \"role\", \"is_active\"]",
-                  "};",
-                  "pm.test(\"Status code is 200 (OK)\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Response body matches schema\", function() {",
-                  "    pm.response.to.have.jsonSchema(responseSchema);",
-                  "});",
-                  "pm.test(\"User phone should be updated correctly\", function() {",
-                  "    pm.expect(responseData.phone).to.equal(pm.environment.get(\"additional_phone\"));",
-                  "});",
-                  "pm.test(\"Update time must be refreshed\", function()",
-                  "{",
-                  "    pm.expect(responseData.updated_at).to.not.equal(pm.environment.get(\"user_updated_at\"));",
-                  "})"
+                  "const responseData = pm.response.json();\nconst responseSchema = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"id\": {\"type\": \"number\"},\n        \"username\": {\"type\": \"string\"},\n        \"email\": {\"type\": [\"string\", \"null\"]},\n        \"phone\": {\"type\": [\"string\", \"null\"]},\n        \"tg_id\": {\"type\": [\"string\", \"null\"]},\n        \"role\": {\"type\": \"string\"},\n        \"is_active\": {\"type\": \"boolean\"},\n        \"created_at\": {\"type\": \"string\"},\n        \"updated_at\": {\"type\": \"string\"}\n    },\n    \"required\": [\"id\", \"username\", \"email\", \"phone\", \"role\", \"is_active\"]\n};\npm.test(\"Status code is 200 (OK)\", function () {\n    pm.response.to.have.status(200);\n});\npm.test(\"Response body matches schema\", function() {\n    pm.response.to.have.jsonSchema(responseSchema);\n});\npm.test(\"User phone should be updated correctly\", function() {\n    pm.expect(responseData.phone).to.equal(pm.environment.get(\"additional_phone\"));\n});\npm.test(\"Update time must be refreshed\", function()\n{\n    pm.expect(responseData.updated_at).to.not.equal(pm.environment.get(\"user_updated_at\"));\n})"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"additional_phone\", String(Date.now()));"
                 ]
               }
             }
@@ -565,31 +545,16 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const responseData = pm.response.json();",
-                  "const responseSchema = {",
-                  "    \"type\": \"object\",",
-                  "    \"properties\": {",
-                  "        \"id\": {\"type\": \"number\"},",
-                  "        \"username\": {\"type\": \"string\"},",
-                  "        \"email\": {\"type\": [\"string\", \"null\"]},",
-                  "        \"phone\": {\"type\": [\"string\", \"null\"]},",
-                  "        \"tg_id\": {\"type\": [\"string\", \"null\"]},",
-                  "        \"role\": {\"type\": \"string\"},",
-                  "        \"is_active\": {\"type\": \"boolean\"},",
-                  "        \"created_at\": {\"type\": \"string\"},",
-                  "        \"updated_at\": {\"type\": \"string\"}",
-                  "    },",
-                  "    \"required\": [\"id\", \"username\", \"email\", \"phone\", \"role\", \"is_active\"]",
-                  "};",
-                  "pm.test(\"Status code is 200 (OK)\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Response body matches schema\", function() {",
-                  "    pm.response.to.have.jsonSchema(responseSchema);",
-                  "});",
-                  "pm.test(\"User phone should be updated correctly\", function() {",
-                  "    pm.expect(responseData.phone).to.equal(pm.environment.get(\"second_phone\"));",
-                  "});"
+                  "const responseData = pm.response.json();\nconst responseSchema = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"id\": {\"type\": \"number\"},\n        \"username\": {\"type\": \"string\"},\n        \"email\": {\"type\": [\"string\", \"null\"]},\n        \"phone\": {\"type\": [\"string\", \"null\"]},\n        \"tg_id\": {\"type\": [\"string\", \"null\"]},\n        \"role\": {\"type\": \"string\"},\n        \"is_active\": {\"type\": \"boolean\"},\n        \"created_at\": {\"type\": \"string\"},\n        \"updated_at\": {\"type\": \"string\"}\n    },\n    \"required\": [\"id\", \"username\", \"email\", \"phone\", \"role\", \"is_active\"]\n};\npm.test(\"Status code is 200 (OK)\", function () {\n    pm.response.to.have.status(200);\n});\npm.test(\"Response body matches schema\", function() {\n    pm.response.to.have.jsonSchema(responseSchema);\n});\npm.test(\"User phone should be updated correctly\", function() {\n    pm.expect(responseData.phone).to.equal(pm.environment.get(\"second_phone\"));\n});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"second_phone\", String(Date.now()));"
                 ]
               }
             }

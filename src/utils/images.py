@@ -38,20 +38,7 @@ class ImageSaveError(Exception):
 
 
 def _flatten_to_rgb(image: Image.Image) -> Image.Image:
-    """Return an RGB version of an image, ready to be saved as JPEG.
-
-    Transparent images are flattened onto a white background.
-
-    Parameters
-    ----------
-    image
-        The decoded image, in any mode.
-
-    Returns
-    -------
-    PIL.Image.Image
-        An ``RGB`` image.
-    """
+    """Return an RGB image with transparency flattened onto a white background."""
     if image.has_transparency_data:
         rgba = image.convert(mode='RGBA')
         background = Image.new('RGB', rgba.size, color=WHITE)
@@ -73,32 +60,10 @@ def convert_to_jpeg(
 ) -> bytes:
     """Validate an uploaded image and re-encode it as JPEG.
 
-    Parameters
-    ----------
-    data
-        Raw bytes of an upload.
-    allowed_formats
-        Pillow format names that are accepted, e.g. ``{'JPEG', 'PNG'}``.
-    max_pixels
-        Maximum ``width * height``. Just another size limit.
-    quality
-        JPEG quality, 1-95.
-
-    Returns
-    -------
-    bytes
-        The JPEG file.
-
-    Raises
-    ------
-    InvalidImageError
-        The data is not a decodable image.
-    UnsupportedImageFormatError
-        The image format is not in ``allowed_formats``.
-    ImageTooManyPixelsError
-        The image has more than ``max_pixels`` pixels.
-    ImageSaveError
-        Re-encoding failed: a valid image could not be converted to JPEG.
+    Reject undecodable data with ``InvalidImageError``.
+    Raise ``UnsupportedImageFormatError`` for formats outside ``allowed_formats``.
+    Raise ``ImageTooManyPixelsError`` if the image exceeds ``max_pixels`` pixels.
+    Raise ``ImageSaveError`` if JPEG encoding fails.
     """
     try:
         with Image.open(fp=io.BytesIO(initial_bytes=data)) as image:

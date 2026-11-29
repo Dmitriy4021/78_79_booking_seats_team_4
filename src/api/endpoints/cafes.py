@@ -14,13 +14,12 @@ router = APIRouter(responses=AUTHENTICATED_ROUTER_RESPONSES)
 @router.get(
     '/',
     response_model=list[CafeInfo],
-    summary='List visible cafes',
+    summary='List cafes',
     description=(
-        '- `USER` sees all active cafes regardless of `show_active`.\n'
-        '- `MANAGER` sees all active cafes when `show_active` is omitted or `true`. '
-        'With `show_active=false`, the list contains only inactive cafes assigned to that manager.\n'
-        '- `ADMIN` sees all cafes by default. Set `show_active=true` for active cafes '
-        'or `show_active=false` for inactive cafes.'
+        '- `USER` sees active cafes regardless of `show_active`.\n'
+        '- `MANAGER` sees active cafes by default or with `show_active=true`. '
+        '`show_active=false` lists assigned inactive cafes.\n'
+        '- `ADMIN` sees all cafes by default and can filter by `show_active`.'
     ),
     responses=error_responses({
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid `show_active` query parameter.',
@@ -45,19 +44,15 @@ async def get_all_cafes(
     response_model=CafeInfo,
     status_code=status.HTTP_201_CREATED,
     response_model_exclude_none=True,
-    summary='Create a cafe and assign managers',
+    summary='Create a cafe',
     description=(
-        'Only `ADMIN` and `MANAGER` can create a cafe.\n\n'
-        'A manager can create a cafe regardless of existing assignments. The creator is '
-        'automatically added to the supplied `managers_id` list if absent. '
-        'Assigned managers must be active users with the `MANAGER` role.'
+        '`ADMIN` and `MANAGER` can create cafes. A manager who creates a cafe is assigned automatically. '
+        '`managers_id` must identify active managers.'
     ),
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Request body parsing failed or the referenced image is unavailable.',
+        status.HTTP_400_BAD_REQUEST: 'The referenced image is unavailable.',
         status.HTTP_403_FORBIDDEN: 'Only administrators and managers can create a cafe.',
-        status.HTTP_422_UNPROCESSABLE_CONTENT: (
-            'Invalid request data, or a manager ID does not belong to an active user with the manager role.'
-        ),
+        status.HTTP_422_UNPROCESSABLE_CONTENT: ('Invalid cafe data or manager IDs.'),
     }),
 )
 async def create_new_cafe(
@@ -81,15 +76,11 @@ async def create_new_cafe(
     response_model=CafeInfo,
     summary='Get a cafe by ID',
     description=(
-        '- `USER` can read any active cafe.\n'
-        '- `MANAGER` can read any active cafe. Access to an inactive cafe requires an assignment.\n'
-        '- `ADMIN` can read any cafe, including inactive cafes.'
+        'Any signed-in user can read an active cafe. Inactive cafes are visible to `ADMIN` '
+        'and assigned `MANAGER` users.'
     ),
     responses=error_responses({
-        status.HTTP_404_NOT_FOUND: (
-            'Cafe does not exist, or a USER or MANAGER requested an inactive cafe '
-            'without the required access.'
-        ),
+        status.HTTP_404_NOT_FOUND: 'Cafe not found or inaccessible.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID.',
     }),
 )
@@ -110,25 +101,19 @@ async def get_cafe_by_id(
 @router.patch(
     '/{cafe_id}',
     response_model=CafeInfo,
-    summary='Partially update a cafe',
+    summary='Update a cafe',
     description=(
-        'Only `ADMIN` or a `MANAGER` assigned to this cafe can update it, even when the cafe is inactive.\n\n'
-        'Omitted fields keep their values. Only an `ADMIN` can change `is_active`.\n\n'
-        'Deactivation returns `409` if there are active bookings. '
-        'Otherwise, future bookings with status `BOOKING` are automatically canceled.\n\n'
-        'If supplied, `managers_id` replaces the assignments. An empty list clears them. '
-        'Assigned managers must be active users with the `MANAGER` role.'
+        '`ADMIN` and assigned `MANAGER` can edit active or inactive cafes. Only `ADMIN` can change '
+        '`is_active`. Active bookings with status `ACTIVE` dated today or later block deactivation. '
+        'Otherwise, it cancels future `BOOKING` records. `managers_id` replaces assignments with active '
+        'managers. An empty list clears them.'
     ),
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Request body parsing failed or the referenced image is unavailable.',
-        status.HTTP_403_FORBIDDEN: (
-            'The requester lacks update access to the cafe, or a manager tried to change its activity status.'
-        ),
+        status.HTTP_400_BAD_REQUEST: 'The referenced image is unavailable.',
+        status.HTTP_403_FORBIDDEN: 'Update or activity change forbidden.',
         status.HTTP_404_NOT_FOUND: 'Cafe not found.',
-        status.HTTP_409_CONFLICT: 'The cafe has bookings with status ACTIVE and is_active=true.',
-        status.HTTP_422_UNPROCESSABLE_CONTENT: (
-            'Invalid cafe ID or update data. Manager IDs must identify active users with the manager role.'
-        ),
+        status.HTTP_409_CONFLICT: 'Active bookings block deactivation.',
+        status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid cafe ID, update data or manager IDs.',
     }),
 )
 async def update_cafe(
