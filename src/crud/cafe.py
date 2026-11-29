@@ -22,7 +22,6 @@ class Contact(NamedTuple):
 
 def to_contacts(rows: Iterable[tuple[int, str, str | None]]) -> list[Contact]:
     """Turn ``(id, username, email)`` rows into contacts, skipping users without an e-mail."""
-    # PS. This method exists just to please type-checker
     return [Contact(user_id, username, email) for user_id, username, email in rows if email]
 
 

@@ -12,11 +12,12 @@ router = APIRouter()
 
 @router.post(
     '/',
-    summary='Registration endpoint',
+    summary='Register a user',
+    description='Public registration requires an email address or phone number.',
     status_code=status.HTTP_201_CREATED,
     response_model=UserInfo,
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Invalid request parameters or duplicate user data.',
+        status.HTTP_400_BAD_REQUEST: 'Duplicate email, phone or `tg_id`.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid request data.',
     }),
 )
@@ -27,13 +28,14 @@ async def register_user(service: UserServiceDep, schema: UserCreate) -> User:
 
 @router.get(
     '/',
-    summary='Gets User list. Available only for managers and admins',
+    summary='List users',
+    description='`ADMIN` and `MANAGER` can list all users, including inactive accounts.',
     status_code=status.HTTP_200_OK,
     response_model=list[UserInfo],
     response_model_exclude_none=True,
     responses=error_responses({
         status.HTTP_401_UNAUTHORIZED: 'Authentication required.',
-        status.HTTP_403_FORBIDDEN: 'Access or requested change is forbidden.',
+        status.HTTP_403_FORBIDDEN: 'Staff access required.',
     }),
 )
 async def get_user_list(service: UserServiceDep, current_user: CurrentStaffUser) -> list[User]:
@@ -43,7 +45,8 @@ async def get_user_list(service: UserServiceDep, current_user: CurrentStaffUser)
 
 @router.get(
     '/me/',
-    summary='Get current user info',
+    summary='Get your profile',
+    description='Requires a valid token for an active account.',
     status_code=status.HTTP_200_OK,
     response_model=UserInfo,
     response_model_exclude_none=True,
@@ -59,13 +62,13 @@ async def get_current_user_info(current_user: CurrentUser) -> User:
 
 @router.patch(
     '/me/',
-    summary='Update current user info',
-    description='Update your own profile. Changes to `role` or `is_active` are forbidden.',
+    summary='Update your profile',
+    description='Changes to `role` or `is_active` are forbidden.',
     status_code=status.HTTP_200_OK,
     response_model=UserInfo,
     response_model_exclude_none=True,
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Error parsing the request body, or duplicate email, phone, or tg_id.',
+        status.HTTP_400_BAD_REQUEST: 'Duplicate email, phone or `tg_id`.',
         status.HTTP_401_UNAUTHORIZED: 'Authentication required.',
         status.HTTP_403_FORBIDDEN: 'Changes to your own role or activity status are forbidden.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid request data.',
@@ -80,15 +83,16 @@ async def update_current_user_info(
 
 @router.get(
     '/{user_id}/',
-    summary='Get User by his id. Available only for managers and admins',
+    summary='Get a user by ID',
+    description='`ADMIN` and `MANAGER` can read any user, including inactive accounts.',
     status_code=status.HTTP_200_OK,
     response_model=UserInfo,
     response_model_exclude_none=True,
     responses=error_responses({
         status.HTTP_401_UNAUTHORIZED: 'Authentication required.',
-        status.HTTP_403_FORBIDDEN: 'Access or requested change is forbidden.',
+        status.HTTP_403_FORBIDDEN: 'Staff access required.',
         status.HTTP_404_NOT_FOUND: 'User not found.',
-        status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid request data.',
+        status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid user ID.',
     }),
 )
 async def get_user_info(service: UserServiceDep, current_user: CurrentStaffUser, user_id: int) -> User:
@@ -98,22 +102,22 @@ async def get_user_info(service: UserServiceDep, current_user: CurrentStaffUser,
 
 @router.patch(
     '/{user_id}/',
-    summary='Partially update a user by ID',
+    summary='Update a user by ID',
     description=(
-        'A `MANAGER` can update a `USER` except for the role field. '
-        'An `ADMIN` can update a `USER` or `MANAGER`, including their role.\n\n '
-        'Deactivation returns `409` if there are active bookings. '
-        'Otherwise, future bookings with status `BOOKING` are automatically canceled.'
+        '`MANAGER` can edit `USER` accounts and cannot change `role`. '
+        '`ADMIN` can edit `USER` and `MANAGER` accounts, including `role`. '
+        'Active bookings with status `ACTIVE` dated today or later block deactivation. '
+        'Otherwise, deactivation cancels future `BOOKING` records.'
     ),
     status_code=status.HTTP_200_OK,
     response_model=UserInfo,
     response_model_exclude_none=True,
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Error parsing the request body, or duplicate email, phone, or tg_id.',
+        status.HTTP_400_BAD_REQUEST: 'Duplicate email, phone or `tg_id`.',
         status.HTTP_401_UNAUTHORIZED: 'Authentication required.',
-        status.HTTP_403_FORBIDDEN: 'The requester cannot update the target user or the requested role field.',
+        status.HTTP_403_FORBIDDEN: 'User update or role change forbidden.',
         status.HTTP_404_NOT_FOUND: 'User not found.',
-        status.HTTP_409_CONFLICT: 'The user has bookings with status ACTIVE that prevent deactivation.',
+        status.HTTP_409_CONFLICT: 'Active bookings block deactivation.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid user ID or update data.',
     }),
 )

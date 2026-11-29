@@ -83,10 +83,7 @@ app.include_router(v1_api_router)
 
 @app.get(path='/')
 async def index() -> dict[str, str]:
-    """Index page.
-
-    Shows basic information about the application.
-    """
+    """Report API metadata and status."""
     return {
         'app': f'{settings.title} ({settings.version})',
         'description': settings.description,

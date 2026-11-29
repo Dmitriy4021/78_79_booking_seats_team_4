@@ -4,15 +4,7 @@ from schemas.base import BaseSchema
 
 
 class CustomError(BaseSchema):
-    """Body of every error response.
-
-    Attributes
-    ----------
-    code
-        The HTTP status code.
-    message
-        Description of what went wrong.
-    """
+    """Error response containing the HTTP status code and a human-readable message."""
 
     code: int
     message: str

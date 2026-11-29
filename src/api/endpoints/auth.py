@@ -9,11 +9,12 @@ router = APIRouter()
 
 @router.post(
     '/login',
-    summary='User Authentication',
+    summary='Log in',
+    description='Obtain a JWT using the email or phone and password of an active account.',
     status_code=status.HTTP_200_OK,
     response_model=TokenData,
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: 'Error parsing request body.',
+        status.HTTP_400_BAD_REQUEST: 'Bad request.',
         status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid credentials or request data.',
     }),
 )

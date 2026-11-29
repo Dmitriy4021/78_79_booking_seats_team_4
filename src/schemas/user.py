@@ -1,6 +1,5 @@
 import re
 from datetime import datetime as dt
-from string import ascii_lowercase, digits
 from typing import Annotated, Self
 
 from pydantic import (
@@ -27,12 +26,10 @@ from schemas.validators import (
 
 USER_INVALID_EMAIL_OR_PHONE_ERROR = 'Invalid email or phone'
 USER_INVALID_USERNAME_ERROR = 'Invalid username'
-USER_INVALID_PASSWORD_ERROR = 'Invalid password'
 
 RESERVED_USERNAMES = frozenset(('root', 'admin', 'moderator', 'support', 'me', 'manager'))
 INSECURE_PASSWORD_WORDS = ('qwerty', 'password', 'booking', 'table', 'manager', 'root', 'admin')
 FIELDS_CAN_NOT_BE_PASSWORD = ('email', 'username', 'phone', 'tg_id')
-CHARS_SEQUENCE = ascii_lowercase + digits
 
 
 PhoneNumber = Annotated[

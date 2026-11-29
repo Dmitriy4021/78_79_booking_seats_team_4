@@ -76,7 +76,7 @@ class TimeSlotService:
         )
 
         time_slot = await self._crud.get_by_id_and_cafe(
-            time_slot_id=time_slot_id,
+            obj_id=time_slot_id,
             cafe_id=cafe_id,
             session=self._session,
             is_active=True if current_user.role == UserRole.USER else None,
@@ -137,7 +137,7 @@ class TimeSlotService:
         await check_cafe_manager(cafe_id, current_user, self._session)
 
         time_slot = await self._crud.get_by_id_and_cafe(
-            time_slot_id=time_slot_id,
+            obj_id=time_slot_id,
             cafe_id=cafe_id,
             session=self._session,
             is_active=None,

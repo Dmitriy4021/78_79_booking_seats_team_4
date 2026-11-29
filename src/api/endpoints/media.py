@@ -18,22 +18,19 @@ router = APIRouter()
 
 
 @router.post(
-    path='',  # POST /media
+    path='',
     response_model=MediaInfo,
     status_code=status.HTTP_201_CREATED,
     summary='Upload an image',
     description=(
-        'Upload an image (JPG or PNG, up to 5 MB).\n\n'
-        'The image is converted to JPEG.\n\n'
-        '**Permissions:** only administrators and managers.'
+        '`ADMIN` and `MANAGER` can upload JPEG or PNG. Images are stored as JPEG. '
+        'The file size limit is 5 MB by default.'
     ),
     responses=error_responses({
-        status.HTTP_400_BAD_REQUEST: (
-            '400: Bad Request - The file is empty, too large, not an image, or not JPEG or PNG'
-        ),
-        status.HTTP_401_UNAUTHORIZED: '401: Unauthorized',
-        status.HTTP_403_FORBIDDEN: '403: Forbidden - Only administrators and managers can upload images',
-        status.HTTP_422_UNPROCESSABLE_CONTENT: '422: Unprocessable content - The image could not be saved',
+        status.HTTP_400_BAD_REQUEST: 'Empty, oversized or invalid JPEG or PNG file.',
+        status.HTTP_401_UNAUTHORIZED: 'Authentication required.',
+        status.HTTP_403_FORBIDDEN: 'Image upload forbidden.',
+        status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid request or image could not be saved.',
     }),
 )
 async def upload_media(
@@ -48,17 +45,17 @@ async def upload_media(
 
 
 @router.get(
-    path='/{media_id}',  # GET /media/{media_id}
+    path='/{media_id}',
     response_class=FileResponse,
     summary='Get an image',
-    description=('Return the image as JPEG binary data.\n\nDoes not require authentication.'),
+    description='Public access to the JPEG image.',
     responses={
         status.HTTP_200_OK: {
-            'description': 'The image in JPEG format',
+            'description': 'JPEG image.',
             'content': {'image/jpeg': {'schema': {'type': 'string', 'format': 'binary'}}},
         },
         **error_responses({
-            status.HTTP_404_NOT_FOUND: '404: Image not found',
+            status.HTTP_404_NOT_FOUND: 'Image not found.',
             status.HTTP_422_UNPROCESSABLE_CONTENT: 'Invalid media ID.',
         }),
     },

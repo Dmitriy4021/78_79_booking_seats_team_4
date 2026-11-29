@@ -103,13 +103,11 @@ class BookingService:
         check_overlaps: bool = True,
         exclude_booking_id: int | None = None,
     ) -> None:
-        """Check resource availability, cafe membership and optional time rules.
+        """Require active tables and slots in the selected active cafe.
 
-        Always require an active cafe, table and slot for each selected pair.
-        check_start_time rejects starts in the past; check_overlaps checks saved
-        bookings for conflicts with the owner and selected table. user_id identifies
-        the booking owner. exclude_booking_id omits the current booking from conflict
-        checks. Overlap checks run with owner and table locks held by the caller.
+        ``check_start_time`` rejects past starts. ``check_overlaps`` checks the owner and selected tables.
+        Omit the booking identified by ``exclude_booking_id`` from overlap checks.
+        The caller holds owner and table locks during overlap checks.
         """
         await get_object_or_error(
             session=self._session,
@@ -172,13 +170,13 @@ class BookingService:
         Database failures are logged and raised as UnprocessableError.
         """
         try:
-            table_ids = tuple({table_slot.table_id for table_slot in booking_in.tables_slots})
+            table_ids = {table_slot.table_id for table_slot in booking_in.tables_slots}
             await self._crud.lock_booking_user(
                 user_id=current_user.id,
                 session=self._session,
             )
             table_capacities = await self._crud.lock_booking_tables(
-                table_ids=table_ids, session=self._session
+                table_ids=tuple(table_ids), session=self._session
             )
 
             await self._validate_booking_selection(
@@ -190,7 +188,7 @@ class BookingService:
 
             validate_booking_capacity(
                 guest_number=booking_in.guest_number,
-                table_ids={item.table_id for item in booking_in.tables_slots},
+                table_ids=table_ids,
                 table_capacities=table_capacities,
             )
 
@@ -258,14 +256,12 @@ class BookingService:
         booking_in: BookingUpdate,
         current_user: User,
     ) -> BookingInfo:
-        """Validate and save a partial booking update in one transaction.
+        """Update supplied booking fields in one transaction.
 
-        Reload the booking after locking its owner, then lock existing and
-        requested tables. Apply client time restrictions to the original start.
-        Recheck the selection when the date or pairs change, or the booking starts
-        occupying tables again. Check conflicts only if the final state occupies
-        tables. Commit the update or roll back on failure, preserving omitted fields.
-        Database failures are logged and raised as UnprocessableError.
+        Reload the booking after locking its owner, then lock the old and new tables.
+        Apply client time limits to the original start. Recheck changed selections or restored occupancy.
+        Check overlaps only when the resulting booking occupies tables.
+        Roll back on failure and raise ``UnprocessableError`` for database errors.
         """
         try:
             booking, _ = await self._get_booking_with_access(
@@ -296,9 +292,10 @@ class BookingService:
                 (table_slot.table_id, table_slot.slot_id) for table_slot in existing_tables_slots
             }
             requested_pairs = {(table_slot.table_id, table_slot.slot_id) for table_slot in tables_slots}
-            table_ids = tuple({table_slot.table_id for table_slot in (*existing_tables_slots, *tables_slots)})
+            existing_table_ids = {table_id for table_id, _ in existing_pairs}
+            selected_table_ids = {table_id for table_id, _ in requested_pairs}
             table_capacities = await self._crud.lock_booking_tables(
-                table_ids=table_ids, session=self._session
+                table_ids=tuple(existing_table_ids | selected_table_ids), session=self._session
             )
 
             self._validate_booking_update(
@@ -312,8 +309,6 @@ class BookingService:
                 exclude_unset=True,
             )
             guest_number = booking_changes.get('guest_number', booking.guest_number)
-            selected_table_ids = {item.table_id for item in tables_slots}
-            existing_table_ids = {item.table_id for item in existing_tables_slots}
             capacity_changed = (
                 guest_number != booking.guest_number or selected_table_ids != existing_table_ids
             )

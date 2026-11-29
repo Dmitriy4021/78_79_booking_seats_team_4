@@ -72,7 +72,7 @@ class TableService:
         )
 
         table = await self._crud.get_by_id_and_cafe(
-            table_id=table_id,
+            obj_id=table_id,
             cafe_id=cafe_id,
             session=self._session,
             is_active=True if current_user.role == UserRole.USER else None,
@@ -133,7 +133,7 @@ class TableService:
         await check_cafe_manager(cafe_id, current_user, self._session)
 
         table = await self._crud.get_by_id_and_cafe(
-            table_id=table_id,
+            obj_id=table_id,
             cafe_id=cafe_id,
             session=self._session,
             is_active=None,

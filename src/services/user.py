@@ -76,15 +76,7 @@ class UserDB(BaseSchema):
 
 
 class UserService:
-    """Respond to work with Users in Database.
-
-    Perform standart methods with model, authenticate and other procedures that can be implemented.
-
-    Parameters
-    ----------
-    session
-        Session that works with database, serves to commit any changes in User state.
-    """
+    """Manage user accounts and authentication using the request's database session."""
 
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
@@ -92,25 +84,9 @@ class UserService:
         self._booking_service = BookingService(session)
 
     async def create(self, obj_in: UserCreate) -> User:
-        """Create new User, hash password and exclude duplicated values with error.
+        """Register a user and store a password hash.
 
-        Parameters
-        ----------
-        obj_in
-            Schema with required to register new User values.
-
-        Returns
-        -------
-        new_user
-            User Instance if it was successfully pushed in to database.
-
-        Raises
-        ------
-        BadRequestError
-            If duplicated value in unique field has been found in database.
-
-        SQLAlchemyError
-            If something gone wrong with writing in database table.
+        Raise ``BadRequestError`` if the email, phone number or Telegram ID is already in use.
         """
         for field in USER_UNIQUE_FIELDS:
             await check_duplicate(self._session, User, field, getattr(obj_in, field))
@@ -157,29 +133,12 @@ class UserService:
         return admin
 
     async def update(self, obj_in: UserUpdate, current_user: User, db_obj: User | None = None) -> User:
-        """Update User, also hash password if it in schema and write it into database.
+        """Update an account after checking the caller's permissions.
 
-        Parameters
-        ----------
-        db_obj
-            User instance that should be updated. If it is missing, than it is current_user instance
-        obj_in
-            Schema with new User information.
-        current_user
-            User that perform update
-
-        Returns
-        -------
-        user
-            Updated User instance.
-
-        Raises
-        ------
-        BadRequestError
-            If duplicated value in unique field has been found in database.
-
-        SQLAlchemyError
-            If something gone wrong with writing in database table.
+        When ``db_obj`` is omitted, update ``current_user``.
+        Hash a supplied password and reject duplicate email, phone or Telegram IDs.
+        Deactivation cancels future ``BOOKING`` records.
+        Active bookings with status ``ACTIVE`` dated today or later block deactivation.
         """
         if db_obj is None:
             db_obj = current_user

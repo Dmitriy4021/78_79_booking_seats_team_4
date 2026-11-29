@@ -6,16 +6,9 @@ from schemas.base import BaseSchema
 
 
 class MediaCreate(BaseSchema):
-    """Data to store a new image record (internal, not a part of the API).
+    """Describe a converted image for insertion through ``CRUDBase.create``.
 
-    It is needed to be compatible with ``CRUDBase.create``.
-
-    Attributes
-    ----------
-    size
-        Size of the (already converted) image file in bytes.
-    uploaded_by
-        ID of the user who uploads the image, ``None`` if unknown.
+    Store the converted file size in bytes and the uploader ID if known.
     """
 
     size: int

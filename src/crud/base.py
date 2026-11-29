@@ -9,7 +9,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.base_model import Base
 
-# TODO: anything else?
 SENSITIVE_FIELDS = frozenset({'password', 'password_hash', 'token'})
 REDACTED = '***'
 

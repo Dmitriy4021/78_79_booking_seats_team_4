@@ -38,16 +38,12 @@ async def validate_booking_access(
     current_user: User,
     session: AsyncSession,
 ) -> bool:
-    """Check access and return whether staff privileges apply to this booking.
+    """Check booking access and return whether staff privileges apply.
 
-    Administrators have staff access to every booking. Managers have staff
-    access only in assigned cafes. In other cafes, managers can access only
-    their own bookings with client restrictions. Other users can access only
-    their own bookings and receive False.
-
-    The status and time update validators use the returned flag. False means
-    owner access with client restrictions, not a denial of access.
-    Raise ForbiddenError if neither staff nor owner access is allowed.
+    Administrators have staff access to every booking.
+    Managers have staff access in assigned cafes.
+    Other callers may access only their own bookings and receive ``False``.
+    Raise ``ForbiddenError`` if the caller has neither staff nor owner access.
     """
     if current_user.role == UserRole.ADMIN:
         return True

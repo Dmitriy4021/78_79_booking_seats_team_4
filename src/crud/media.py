@@ -9,16 +9,9 @@ from models.media import Media
 
 
 class CRUDMedia(CRUDBase[Media]):
-    """CRUD operations for the Media model.
+    """Manage image records independently of file storage.
 
-    Most of those operations come from the parent class. Some notes:
-
-    * ``.create(MediaCreate(...), session)`` - need to use ``MediaCreate``.
-    * ``.get(media_id, session, is_active=True)`` returns the image record (the file is not read).
-
-    Notes
-    -----
-    Accordingly to our ``get_session`` redesign, CRUD never commits: that is a service-level job.
+    Use ``MediaCreate`` for inserts. The service owns the transaction commit.
     """
 
     async def exists(self, media_id: uuid.UUID, session: AsyncSession) -> bool:
