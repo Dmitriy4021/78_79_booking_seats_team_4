@@ -6,7 +6,7 @@ from dependencies.services import CafeServiceDep
 from dependencies.user import CurrentStaffUser, CurrentUser
 from models.cafe import Cafe
 from schemas.cafe import CafeCreate, CafeInfo, CafeUpdate
-from utils.cache import cache_decorator
+from utils.cache import cache_decorator, clear_cafe_cache
 
 router = APIRouter(responses=AUTHENTICATED_ROUTER_RESPONSES)
 
@@ -64,12 +64,16 @@ async def create_new_cafe(
     cafe_in: CafeCreate,
     service: CafeServiceDep,
     current_user: CurrentStaffUser,
+    redis: RedisDep,
 ) -> Cafe:
     """Create a cafe."""
-    return await service.create_cafe(
+    new_cafe = await service.create_cafe(
         cafe_in=cafe_in,
         current_user=current_user,
     )
+    await clear_cafe_cache(redis)
+
+    return new_cafe
 
 
 @router.get(
@@ -132,10 +136,15 @@ async def update_cafe(
     cafe_in: CafeUpdate,
     service: CafeServiceDep,
     current_user: CurrentStaffUser,
+    redis: RedisDep,
 ) -> Cafe:
     """Update a cafe."""
-    return await service.update_cafe(
+    updated_cafe = await service.update_cafe(
         cafe_id=cafe_id,
         cafe_in=cafe_in,
         current_user=current_user,
     )
+
+    await clear_cafe_cache(redis)
+
+    return updated_cafe

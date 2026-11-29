@@ -77,3 +77,17 @@ def cache_decorator(
         return wrapper
 
     return decorator
+
+
+async def clear_cafe_cache(redis_client: Any) -> None:
+    """Invalidate all cached cafe data."""
+    patterns = ['get_all_cafes:*', 'get_cafe_by_id:*']
+
+    try:
+        for pattern in patterns:
+            keys = [key async for key in redis_client.scan_iter(match=pattern)]
+            if keys:
+                await redis_client.delete(*keys)
+                logger.info('КЭШ УДАЛЕН {}, УДАЛЕНО ЗАПИСЕЙ {}.', pattern, len(keys))
+    except RedisError:
+        logger.warning('ОШИБКА REDIS: не удалось очистить кэш')

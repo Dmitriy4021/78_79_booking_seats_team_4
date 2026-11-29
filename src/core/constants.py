@@ -41,7 +41,7 @@ MEDIA_JPEG_QUALITY = 85  # 1-95
 
 # Redis databases
 REDIS_CACHE_DB = 0  # Cache # TODO: Cache is not implemented yet (should we even bother with it?)
-REDIS_CACHE_TTL = 5  # Cache lifetime, in seconds
+REDIS_CACHE_TTL = 60  # Cache lifetime, in seconds
 REDIS_CELERY_DB = 1  # Celery broker # TODO: no, it's rabbitmq now
 REDIS_CELERY_RESULTS_DB = 2  # Celery results # TODO: currently celery does not have a result backend.
 
