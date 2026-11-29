@@ -94,6 +94,20 @@ class CRUDCafe(CRUDBase[Cafe]):
 
         return list((await session.execute(query)).scalars().all())
 
+    async def get_by_name(
+        self,
+        name: str,
+        session: AsyncSession,
+        exclude_id: int | None = None,
+    ) -> bool:
+        """Return whether a cafe with this name already exists."""
+        query = select(Cafe.id).where(Cafe.name == name)
+
+        if exclude_id is not None:
+            query = query.where(Cafe.id != exclude_id)
+
+        return bool(await session.scalar(select(query.exists())))
+
     async def get_by_manager(
         self,
         manager_id: int,

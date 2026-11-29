@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.enums import BookingNotificationEvent, UserRole
 from crud.cafe import cafe_crud
 from crud.user import user_crud
-from exceptions import ForbiddenError, NotFoundError
+from exceptions import ConflictError, ForbiddenError, NotFoundError
 from models.cafe import Cafe
 from models.user import User
 from schemas.cafe import CafeCreate, CafeUpdate
@@ -20,6 +20,7 @@ CAFE_CREATED_LOG_MESSAGE = 'Cafe created: id={}'
 CAFE_CREATE_FAILED_LOG_MESSAGE = 'Database error while creating a cafe.'
 CAFE_UPDATED_LOG_MESSAGE = 'Cafe updated: id={}'
 CAFE_UPDATE_FAILED_LOG_MESSAGE = 'Database error while updating a cafe.'
+CAFE_DUPLICATE_NAME_ERROR = 'A cafe with this name already exists.'
 
 
 class CafeService:
@@ -67,6 +68,9 @@ class CafeService:
     ) -> Cafe:
         """Create a cafe."""
         try:
+            if await self._crud.get_by_name(cafe_in.name, self._session):
+                raise ConflictError(CAFE_DUPLICATE_NAME_ERROR)
+
             manager_ids = list(cafe_in.managers_id or [])
 
             if current_user.role == UserRole.MANAGER and current_user.id not in manager_ids:
@@ -138,6 +142,17 @@ class CafeService:
             raise NotFoundError(f'Cafe with ID {cafe_id} not found.')
 
         await check_cafe_manager(cafe_id, current_user, self._session)
+
+        if (
+            cafe_in.name is not None
+            and cafe_in.name != cafe.name
+            and await self._crud.get_by_name(
+                cafe_in.name,
+                self._session,
+                exclude_id=cafe_id,
+            )
+        ):
+            raise ConflictError(CAFE_DUPLICATE_NAME_ERROR)
 
         if (
             current_user.role == UserRole.MANAGER

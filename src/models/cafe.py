@@ -1,7 +1,7 @@
 import uuid
 from typing import TYPE_CHECKING
 
-from sqlalchemy import UUID, Column, ForeignKey, String, Table
+from sqlalchemy import UUID, Column, ForeignKey, String, Table, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.base_model import Base
@@ -32,6 +32,8 @@ cafe_managers = Table(
 
 class Cafe(Base):
     """Cafe model."""
+
+    __table_args__ = (UniqueConstraint('name', name='unique_cafe_name'),)
 
     name: Mapped[str] = mapped_column(String(length=CAFE_NAME_MAX_LENGTH), nullable=False)
     address: Mapped[str] = mapped_column(String(length=CAFE_ADDRESS_MAX_LENGTH), nullable=False)
