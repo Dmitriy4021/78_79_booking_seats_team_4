@@ -33,3 +33,5 @@ jobs:
 
       - name: Check types with mypy
         run: uv run mypy --strict src/
+
+# Test

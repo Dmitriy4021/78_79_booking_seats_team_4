@@ -99,3 +99,5 @@ jobs:
             sudo docker compose -f docker-compose.production.yml pull
             # Перезапускает все контейнеры в Docker Compose
             sudo docker compose -f docker-compose.production.yml up -d
+
+# Test

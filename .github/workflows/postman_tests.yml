@@ -60,3 +60,5 @@ jobs:
       - name: Stop the API
         if: always()
         run: docker compose down -v
+
+# Test
